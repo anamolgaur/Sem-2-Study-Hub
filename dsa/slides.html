@@ -1,0 +1,1919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BAITE102 DSA Module 1 class slides</title>
+<meta name="claude:search" content="An interactive study course in C for Module 1 (Linear Data Structures) of a data structures and algorithms course: introduction and pseudocode, stacks and their array implementation, expression conversion and evaluation, recursion and Towers of Hanoi, queues, circular queues, deques, priority queues and single processor job scheduling. Includes simulators, an infix to postfix and prefix stepper, a postfix evaluator, a Towers of Hanoi player, a CPU scheduling calculator, quizzes and an exam bank. Plain black and white textbook look with an orange accent.">
+<!-- Geist and Geist Mono are self-hosted in ../shared/fonts (SIL Open Font License), so this page makes no request to Google. -->
+<style>
+@font-face{font-family: 'Geist'; font-style: normal; font-weight: 400 600; font-display: swap; src: url(../shared/fonts/geist-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family: 'Geist'; font-style: normal; font-weight: 400 600; font-display: swap; src: url(../shared/fonts/geist-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family: 'Geist Mono'; font-style: normal; font-weight: 400 500; font-display: swap; src: url(../shared/fonts/geist-mono-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family: 'Geist Mono'; font-style: normal; font-weight: 400 500; font-display: swap; src: url(../shared/fonts/geist-mono-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+</style>
+<style>
+/* VOICE: calm textbook, exam-focused, beginner-first, follows the official BAITE102 slides
+   IDEA: a precision lab manual; each section is a numbered bench with its own instrument
+   PICTURE: the working tools (stack, converter, evaluator, Hanoi, circular queue, scheduler)
+   COLOUR and TYPE: white, black ink, one orange pointer; Geist + Geist Mono
+   LAYOUT: sticky section rail, one reading column up to 860px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141517);--ink:light-dark(#151515,#ececec);--mut:light-dark(#555,#a8a8a8);--line:light-dark(#dcdcdc,#2e3034);--pan:light-dark(#f1f1f2,#1d1f22);--acc:light-dark(#c43d00,#ff7a33);--ok:light-dark(#17672f,#6fd18c);--bad:light-dark(#a52222,#ff8a8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Geist,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{line-height:1.15;text-wrap:balance;font-weight:600;margin:0}
+h2{font-size:clamp(26px,4vw,34px)}h3{font-size:20px;margin:32px 0 10px}
+p{margin:0 0 12px}ul,ol{margin:0 0 12px;padding-left:22px}li{margin:3px 0}
+code,pre,.mono{font-family:"Geist Mono",ui-monospace,monospace}
+code{font-size:.92em;background:var(--pan);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:8px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<script src="../shared/subjects.js"></script><script src="../shared/bar.js" data-subject="dsa" data-extra="index.html|Full DSA course &#8594;"></script>
+
+
+<style>
+.top{border-bottom:1px solid var(--line);padding:36px 0 26px}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top .sub{color:var(--mut);margin-top:10px;max-width:64ch}
+.bar{margin-top:20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.meter{flex:1 1 220px;height:10px;background:var(--pan);border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--acc)}
+.rail{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.rail .scroll{display:flex;gap:4px;overflow-x:auto;padding:8px max(4vw,16px);max-width:1100px;margin:0 auto;scrollbar-width:none}
+.rail a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 12px;border-radius:8px;white-space:nowrap}
+.rail a:hover{background:var(--pan)}.rail a.done::after{content:" ✓";color:var(--ok)}
+@media(max-width:900px){.rail{position:static}}
+</style>
+<header class="top"><div class="wrap">
+<p class="mono" style="color:var(--mut);font-size:13px;margin:0 0 8px">BAITE102 · Data Structures and Algorithms · CAT-1</p>
+<h1>Module 1: Linear data structures</h1>
+<p class="sub">Built from the official syllabus, your faculty's slides (included in full, per section) and the textbooks (Weiss; Lipschutz): the introduction lecture, stacks, expressions, recursion and Towers of Hanoi, queues and their types, and job scheduling. All code is C, in the same style as the lab.</p>
+<div class="bar"><div class="meter" aria-hidden="true"><i id="meter"></i></div><span id="prog" class="mono" style="font-size:14px">0 of 7 quizzes passed</span></div>
+</div></header>
+<nav class="rail" aria-label="Sections"><div class="scroll" id="rail">
+<a href="#s0">Walkthrough</a><a href="#s1">1 Introduction</a><a href="#s2">2 Stack</a><a href="#s3">3 Expressions</a><a href="#s4">4 Recursion and Hanoi</a><a href="#s5">5 Queue</a><a href="#s6">6 Types of queue</a><a href="#s7">7 Job scheduling</a><a href="#s8">8 Exam bank</a>
+</div></nav>
+
+<style>
+section.mod{padding:44px 0 36px;border-bottom:1px solid var(--line)}
+.num{font-family:"Geist Mono",monospace;color:var(--acc);font-size:14px;margin-bottom:6px}
+.lead{font-size:18px;color:var(--mut);margin:10px 0 18px}
+.box{background:var(--pan);border-radius:10px;padding:14px 18px;margin:16px 0}
+.box>b:first-child{display:block;margin-bottom:4px}
+.ex{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:14px 0;margin:20px 0}
+.ex>b:first-child{display:block;margin-bottom:6px}
+.ex+.ex{border-top:0;margin-top:-20px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 16px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;border-bottom:1px solid var(--ink)}
+.code{position:relative;margin:12px 0 18px}
+.code pre{background:var(--pan);border-radius:10px;padding:16px;font-size:13.5px;line-height:1.55;margin:0;overflow-x:auto}
+.code button{position:absolute;top:8px;right:8px;min-height:32px;padding:4px 10px;font-size:13px;background:var(--bg)}
+.pc{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-family:"Geist Mono",monospace;font-size:14px;line-height:1.7;white-space:pre-wrap;margin:12px 0}
+.formula{font-family:"Geist Mono",monospace;text-align:center;font-size:16px;padding:12px;margin:12px 0;border:1px solid var(--line);border-radius:10px}
+.tool{border:1px solid var(--ink);border-radius:12px;padding:16px 18px;margin:18px 0}
+.tool .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.err{color:var(--bad);font-size:14px;min-height:22px;margin:6px 0 0}
+.cell{border:1px solid var(--ink);border-radius:6px;text-align:center;padding:6px 0 4px;font-family:"Geist Mono",monospace;font-size:14px}
+.cell small{display:block;font-size:11px;color:var(--mut)}
+.cell.hot{background:var(--ink);color:var(--bg)}.cell.hot small{color:var(--bg)}
+.cell.empty{border-style:dashed;border-color:var(--line);color:var(--mut)}
+.src{font-size:13px;color:var(--mut)}
+</style>
+
+<main>
+<section class="mod" id="s0"><div class="wrap">
+<div class="num">Lecture walkthrough</div>
+<h2>Intro and Stacks, explained slide by slide</h2>
+<p class="lead">A detailed explanation of Dr Priya V's interactive deck "Introduction to Data Structures and Stacks". Open each part; every example on the slides is worked out.</p>
+<style>.walk{border-top:1px solid var(--line);padding:6px 0}.walk>summary{cursor:pointer;font-weight:600;font-size:18px;padding:10px 0;min-height:44px}.walk[open]>summary{color:var(--acc)}.wbody blockquote{margin:12px 0;padding:10px 16px;background:var(--pan);border-radius:10px}.wbody blockquote p{margin:0}.wpre{background:var(--pan);border-radius:10px;padding:14px;font-size:13.5px;line-height:1.5;overflow-x:auto}</style>
+<details class="walk"><summary>Part 1: Why data structures? (slides 4 to 7)</summary><div class="wbody"><h4 style="font-size:18px;margin:26px 0 8px">Slide 4: same data, very different speed</h4>
+<p>The task: find one roll number among 10,00,000 (10 lakh) student records.</p>
+<p><strong>Case 1, records in random order.</strong> The roll number you want could be anywhere. The only safe method is to check record 1, then record 2, then record 3, and so on. In the worst case (the record is last, or missing) you make 10,00,000 comparisons. This is called <strong>linear search</strong>.</p>
+<p><strong>Case 2, records sorted by roll number.</strong> Look at the middle record. If your roll number is smaller, the answer must be in the first half, so throw the second half away. Look at the middle of what is left, and throw away half again. Each look halves the records still in play:</p>
+<p>10,00,000 → 5,00,000 → 2,50,000 → 1,25,000 → … → 1</p>
+<p>How many halvings until one record is left? We need 2 × 2 × … × 2 (k times) ≥ 10,00,000. Since 2<sup>20</sup> = 10,48,576, k = 20. So at most <strong>20 comparisons</strong>. This is <strong>binary search</strong>.</p>
+<p>The data is identical in both cases. Only its <strong>arrangement</strong> changed, and the work dropped from 10 lakh steps to 20. That is the point of the whole subject: <strong>how you arrange data decides how fast you can use it.</strong></p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 5: what is a data structure?</h4>
+<blockquote>
+<p>A data structure is a way of organising, managing and storing data in memory so that it can be accessed and updated efficiently.</p>
+</blockquote>
+<ol>
+<li><strong>Raw data:</strong> the marks 57, 82, 64, 91, 75. Just numbers, in no useful order.</li>
+<li><strong>Add structure:</strong> put them in a sorted array: 57, 64, 75, 82, 91.</li>
+<li><strong>Get information:</strong> the topper is the last element (91); the median is the middle element (75). In the raw list you would have had to scan everything.</li>
+</ol>
+<p>So: <strong>data + structure = information.</strong></p>
+<p><strong>Every data structure costs three things:</strong></p>
+<ul>
+<li><strong>Space:</strong> memory for every item it stores (a linked list also stores a pointer with each item).</li>
+<li><strong>Time:</strong> for each basic operation (inserting, deleting, searching).</li>
+<li><strong>Programming effort:</strong> to write it and maintain it. A simple array is easy; a balanced tree is hard.</li>
+</ul>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 6: why study data structures, and how to choose one</h4>
+<ul>
+<li><strong>Efficiency:</strong> the right structure makes the algorithm faster (binary search needs a sorted array).</li>
+<li><strong>Organisation:</strong> data is arranged to match the problem (a family tree is naturally a tree).</li>
+<li><strong>Scalability:</strong> good structures keep working when the data grows from 100 items to 10 crore.</li>
+<li><strong>Reusability:</strong> one stack, written once, is used for undo, for brackets, for recursion.</li>
+</ul>
+<p><strong>Selecting a data structure, in four steps:</strong></p>
+<ol>
+<li><strong>Identify the problem:</strong> what must the program do?</li>
+<li><strong>Analyse the problem:</strong> which operations happen most often (searching? inserting? deleting from the front?).</li>
+<li><strong>Quantify the resources:</strong> how much memory and time can we afford?</li>
+<li><strong>Select the structure</strong> that does the frequent operations cheaply within those limits.</li>
+</ol>
+<p>Example: a bank line has many "add at the back" and "remove from the front" operations, so we choose a queue.</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 7: problem, algorithm and program are three different things</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Problem</th>
+<th>Algorithm</th>
+<th>Program</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>What it is</td>
+<td>what must be done: a mapping from inputs to outputs</td>
+<td>a finite, step-by-step method that solves it</td>
+<td>the algorithm written in a programming language</td>
+</tr>
+<tr>
+<td>Slide's example</td>
+<td>input: n numbers; output: the largest</td>
+<td>max ← first number; for each next x, if x &gt; max then max ← x; return max</td>
+<td>the C function <code>findMax</code></td>
+</tr>
+<tr>
+<td>Language</td>
+<td>none (a statement)</td>
+<td>pseudocode or English</td>
+<td>C, Java, Python…</td>
+</tr>
+</tbody>
+</table></div>
+<pre class="wpre"><code>int findMax(int a[], int n) {
+    int max = a[0];            // assume the first is the largest
+    for (int i = 1; i &lt; n; i++)
+        if (a[i] &gt; max)        // found something bigger?
+            max = a[i];        // remember it
+    return max;
+}
+</code></pre>
+<p><strong>Trace</strong> with a = {12, 45, 7, 60, 33}:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>i</th>
+<th>a[i]</th>
+<th>a[i] &gt; max?</th>
+<th>max after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start</td>
+<td></td>
+<td></td>
+<td>12</td>
+</tr>
+<tr>
+<td>1</td>
+<td>45</td>
+<td>yes</td>
+<td>45</td>
+</tr>
+<tr>
+<td>2</td>
+<td>7</td>
+<td>no</td>
+<td>45</td>
+</tr>
+<tr>
+<td>3</td>
+<td>60</td>
+<td>yes</td>
+<td>60</td>
+</tr>
+<tr>
+<td>4</td>
+<td>33</td>
+<td>no</td>
+<td>60</td>
+</tr>
+</tbody>
+</table></div>
+<p>The function returns <strong>60</strong>.</p></div></details>
+<details class="walk"><summary>Part 2: Classification, ADT and operations (slides 9 to 17)</summary><div class="wbody"><h4 style="font-size:18px;margin:26px 0 8px">Slide 9: the classification tree</h4>
+<pre class="wpre"><code>                    Data structures
+                   /               \
+            Primitive            Non-primitive
+      int char float bool        /           \
+                             Linear        Non-linear
+                            /      \       Trees, Graphs
+                       Static    Dynamic
+                       Array     Linked list
+                                 (Stack, Queue)
+</code></pre>
+<ol>
+<li><strong>Primitive vs non-primitive.</strong> Primitive types are the single values the language gives you: <code>int</code>, <code>char</code>, <code>float</code>, <code>bool</code>. Non-primitive (abstract) structures are built out of primitives and hold many values: arrays, lists, stacks, trees.</li>
+<li><strong>Linear vs non-linear.</strong> Linear: the items form one line, each with one before and one after. Non-linear: an item can connect to several others (a tree branches, a graph forms a web).</li>
+<li><strong>Static vs dynamic.</strong> Static: size fixed when created (<code>int a[10];</code> can never hold 11). Dynamic: grows and shrinks while the program runs (a linked list asks for a new node when it needs one).</li>
+</ol>
+<p><strong>Exam favourite (the note on slide 9):</strong> a stack or queue built on an array has a fixed size, so it is <strong>static</strong>; built on a linked list (Module 2) it can grow, so it is <strong>dynamic</strong>. If asked, say it depends on the implementation and give both cases.</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 10: the four linear structures</h4>
+<p><strong>Array.</strong> Fixed size, one continuous block of memory.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>index</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>value</td>
+<td>12</td>
+<td>45</td>
+<td>7</td>
+<td>33</td>
+<td>21</td>
+</tr>
+</tbody>
+</table></div>
+<p>Fast access (<code>a[3]</code> in one step), but costly insertion and deletion: inserting at index 1 shifts every later element right.</p>
+<p><strong>Linked list.</strong> A chain of nodes, each holding data and a link to the next: 12 → 45 → 7 → NULL. Dynamic size and easy insertion (change two links), but no jumping: to reach the 3rd item you walk from the first.</p>
+<p><strong>Stack.</strong> Push and pop at one end, the top. Last In, First Out (LIFO). Used in undo and recursion.</p>
+<p><strong>Queue.</strong> Enqueue at the rear, dequeue at the front. First In, First Out (FIFO). Used in scheduling.</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 11: the two non-linear structures</h4>
+<p><strong>Tree.</strong> A hierarchy with one top node, the <strong>root</strong> (A). Every other node has exactly one <strong>parent</strong>. A is the parent of B and C; B of D and E; C of F. Nodes with no children (D, E, F) are <strong>leaves</strong>. Kinds: binary tree, BST, AVL tree. Uses: file systems, databases, searching.</p>
+<p><strong>Graph.</strong> <strong>Vertices</strong> joined by <strong>edges</strong> in any pattern; no root, loops allowed. Edges can be <strong>directed</strong> (one-way), <strong>undirected</strong> (two-way) or <strong>weighted</strong> (with a cost such as distance). Uses: maps, social networks, shortest paths.</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 12: comparison tables</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Basis</th>
+<th>Linear</th>
+<th>Non-linear</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Arrangement</td>
+<td>sequential: each element has a previous and a next</td>
+<td>hierarchical or networked</td>
+</tr>
+<tr>
+<td>Traversal</td>
+<td>all elements in a single run</td>
+<td>needs a strategy (level by level, depth first)</td>
+</tr>
+<tr>
+<td>Examples</td>
+<td>array, linked list, stack, queue</td>
+<td>tree, graph</td>
+</tr>
+</tbody>
+</table></div>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Basis</th>
+<th>Static</th>
+<th>Dynamic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Memory size</td>
+<td>fixed when created</td>
+<td>grows and shrinks at run time</td>
+</tr>
+<tr>
+<td>Access</td>
+<td>easy and fast, by index</td>
+<td>usually by following links</td>
+</tr>
+<tr>
+<td>Example</td>
+<td>array</td>
+<td>linked list; stack and queue built on links</td>
+</tr>
+</tbody>
+</table></div>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 13: guess the data structure</h4>
+<p>Ask: what is the order of arrival and removal, and is it a line, a hierarchy or a web?</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Structure</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Railway ticket counter</td>
+<td>Queue</td>
+<td>first to arrive is served first (FIFO)</td>
+</tr>
+<tr>
+<td>Ctrl + Z in your editor</td>
+<td>Stack</td>
+<td>the latest change is undone first (LIFO)</td>
+</tr>
+<tr>
+<td>Folders inside folders</td>
+<td>Tree</td>
+<td>one root, parent and child levels</td>
+</tr>
+<tr>
+<td>Google Maps roads</td>
+<td>Graph</td>
+<td>places joined by roads in any pattern</td>
+</tr>
+<tr>
+<td>Marks of 60 students by roll number</td>
+<td>Array</td>
+<td>fixed size, jump to any index</td>
+</tr>
+<tr>
+<td>Playlist where each song points to the next</td>
+<td>Linked list</td>
+<td>each item links to the next</td>
+</tr>
+</tbody>
+</table></div>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 14: abstract data type, "what, not how"</h4>
+<p>Every data type defines a <strong>domain of values</strong> and the <strong>operations</strong> allowed on them. Example: <code>int</code> holds whole numbers and allows <code>+ - * / %</code> and bitwise operations; you use <code>+</code> without knowing how the processor adds binary numbers.</p>
+<p>An <strong>ADT</strong> is a set of objects sharing the same data and operations. The user sees only the operations; the implementation is hidden. This hiding is <strong>abstraction</strong>.</p>
+<p><strong>Stack ADT.</strong> The "what": <code>push(x)</code>, <code>pop()</code>, <code>peek()</code>, <code>isEmpty()</code>. The hidden "how": an array (<code>int a[MAX]; int top;</code>, this lecture) or a linked list (<code>Node *top;</code>, Module 2). A program that only calls push and pop works with either. Think of a TV remote: you press "volume up" without knowing the circuit.</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 15: the eight operations</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>Meaning</th>
+<th>Example on an array of marks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Traversing</td>
+<td>visit every element once</td>
+<td>print all 60 marks</td>
+</tr>
+<tr>
+<td>Creating</td>
+<td>reserve memory, compile time or run time</td>
+<td><code>int a[60];</code> or <code>malloc</code></td>
+</tr>
+<tr>
+<td>Inserting</td>
+<td>add an element at a location</td>
+<td>add a late student's mark</td>
+</tr>
+<tr>
+<td>Deleting</td>
+<td>remove a given element</td>
+<td>remove a student who left</td>
+</tr>
+<tr>
+<td>Searching</td>
+<td>find an item, or all items meeting a condition</td>
+<td>find roll 23; all marks above 90</td>
+</tr>
+<tr>
+<td>Sorting</td>
+<td>arrange in order</td>
+<td>rank students by marks</td>
+</tr>
+<tr>
+<td>Merging</td>
+<td>combine two sets into one</td>
+<td>join sections A and B</td>
+</tr>
+<tr>
+<td>Splitting</td>
+<td>divide data into parts</td>
+<td>separate passed and failed</td>
+</tr>
+</tbody>
+</table></div>
+<h4 style="font-size:18px;margin:26px 0 8px">Slides 16 and 17: where data structures are used</h4>
+<p><strong>Advantages:</strong> essential for efficient algorithms; reusability and abstraction; save programmer time; make huge data manageable; support scheduling, route planning and optimisation.</p>
+<p><strong>A compiler's symbol table</strong> records every identifier it meets:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Kind</th>
+<th>Type</th>
+<th>Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>total</td>
+<td>variable</td>
+<td>float</td>
+<td>global</td>
+</tr>
+<tr>
+<td>count</td>
+<td>variable</td>
+<td>int</td>
+<td>local</td>
+</tr>
+<tr>
+<td>MAX</td>
+<td>constant</td>
+<td>int</td>
+<td>global</td>
+</tr>
+<tr>
+<td>main</td>
+<td>function</td>
+<td>int</td>
+<td>global</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Inside an operating system:</strong> linked list for free and used memory blocks; stack for local variables, function calls and recursion; queue for interrupts, CPU and disk scheduling; tree for folders and fast search; graph for jobs that depend on each other.</p></div></details>
+<details class="walk"><summary>Part 3: The stack (slides 19 to 31)</summary><div class="wbody"><h4 style="font-size:18px;margin:26px 0 8px">Slide 19: what a stack is</h4>
+<blockquote>
+<p>A stack is a linear data structure that follows Last In, First Out (LIFO): the element inserted last is removed first.</p>
+</blockquote>
+<p>A pile of plates: add on top, take from the top, never from the middle. Only the top is visible. It is an ADT, built with an array or a linked list.</p>
+<p>Insert A, B, C, D into 5 slots:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>index</th>
+<th>0</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>value</td>
+<td>A</td>
+<td>B</td>
+<td>C</td>
+<td>D</td>
+<td>(empty)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>top</code> = 3. Removing everything gives D, C, B, A: the <strong>reverse</strong> of insertion. That is LIFO.</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 20: the five operations</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Operation</th>
+<th>What it does</th>
+<th>Error</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>push(x)</td>
+<td>adds x on the top</td>
+<td>overflow if full</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>pop()</td>
+<td>removes the top item</td>
+<td>underflow if empty</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>peek()</td>
+<td>returns the top without removing it</td>
+<td>undefined if empty</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>isEmpty()</td>
+<td>true if top == -1</td>
+<td>none</td>
+<td>O(1)</td>
+</tr>
+<tr>
+<td>isFull()</td>
+<td>true if top == MAX - 1</td>
+<td>none</td>
+<td>O(1)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>O(1)</strong> means the same small amount of work however big the stack is: no shifting, no searching, only the top is touched.</p>
+<p><strong>Why -1 and MAX - 1?</strong> An array of size MAX has indexes 0 to MAX - 1, and <code>top</code> is the index of the top element. Empty means there is no top element, so we use -1, an index that cannot exist. The top in the last slot, MAX - 1, means full.</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 21: overflow and underflow</h4>
+<p><strong>Overflow</strong> = push on a full stack, <code>top == MAX - 1</code>. Slide example: MAX = 5, top = 4, holding 7, 3, 9, 4, 1; a sixth push has nowhere to go. Runaway recursion causes the famous "stack overflow" crash.</p>
+<p><strong>Underflow</strong> = pop or peek on an empty stack, <code>top == -1</code>. Like pressing Undo with nothing left to undo.</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 22: watching top move</h4>
+<p>Array S[0..3], MAX = 4.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Operation</th>
+<th>top</th>
+<th>S[0]</th>
+<th>S[1]</th>
+<th>S[2]</th>
+<th>S[3]</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>initial</td>
+<td>-1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>1</td>
+<td>push(10)</td>
+<td>0</td>
+<td>10</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>2</td>
+<td>push(20)</td>
+<td>1</td>
+<td>10</td>
+<td>20</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>3</td>
+<td>push(30)</td>
+<td>2</td>
+<td>10</td>
+<td>20</td>
+<td>30</td>
+<td></td>
+</tr>
+<tr>
+<td>4</td>
+<td>pop() → 30</td>
+<td>1</td>
+<td>10</td>
+<td>20</td>
+<td>(30)</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Pop does <strong>not</strong> erase 30: it is still in S[2], but top moved to 1, so it is no longer part of the stack and the next push overwrites it. The stack is always S[0] to S[top].</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 23: PUSH and POP algorithms</h4>
+<pre class="wpre"><code>PUSH (S, TOP, X)
+1. if TOP == MAX - 1: write 'STACK OVERFLOW'; return
+2. TOP &lt;- TOP + 1
+3. S[TOP] &lt;- X
+4. return
+
+POP (S, TOP)
+1. if TOP == -1: write 'STACK UNDERFLOW'; return
+2. EL &lt;- S[TOP]
+3. TOP &lt;- TOP - 1
+4. return EL
+</code></pre>
+<p><strong>Push: increment first, then store.</strong> top points at the current top; storing first would overwrite it. <strong>Pop: read first, then decrement.</strong> Decrementing first would read the element below the top. Pop is the mirror image of push.</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slides 24 and 25: which pop order is impossible?</h4>
+<p>Push 1, 2, 3, 4 in order, popping whenever you like. Rule: only the top can come out; everything pushed earlier waits underneath, in order.</p>
+<ul>
+<li><strong>A: 1 2 3 4 (possible):</strong> push, pop each time.</li>
+<li><strong>B: 4 3 2 1 (possible):</strong> push all, pop all.</li>
+<li><strong>C: 2 4 3 1 (possible):</strong></li>
+</ul>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Stack</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>push 1, push 2</td>
+<td>1 2</td>
+<td></td>
+</tr>
+<tr>
+<td>pop</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>push 3, push 4</td>
+<td>1 3 4</td>
+<td>2</td>
+</tr>
+<tr>
+<td>pop, pop, pop</td>
+<td>(empty)</td>
+<td>2 4 3 1</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>D: 4 1 2 3 (impossible):</strong> popping 4 first means 1, 2, 3 are already in, with 3 on top. The next pop must be 3, but D wants 1, which is buried.</li>
+</ul>
+<p><strong>Quick test:</strong> after a number is output, every smaller number not yet output must come out later in <strong>decreasing</strong> order. In D, 1 2 3 is increasing, so it fails.</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 26: spot the two bugs</h4>
+<pre class="wpre"><code>int n = 10;
+int stack[50], top = -1;
+void push(int input) {
+    if (top &gt; n - 1) printf(&quot;stack overflow&quot;);
+    else stack[++top] = input;
+}
+void pop() {
+    if (top == -1) printf(&quot;stack underflow&quot;);
+    else
+        printf(&quot;%d&quot;, stack[top]);
+        top--;
+}
+</code></pre>
+<p><strong>Bug 1, off-by-one:</strong> with n = 10 the stack is full at top == 9, but "9 &gt; 9" is false, so an 11th element goes in (hidden because the array really has 50 slots). <strong>Fix:</strong> <code>if (top &gt;= n - 1)</code>.</p>
+<p><strong>Bug 2, <code>top--</code> always runs:</strong> C ignores indentation; without braces the <code>else</code> controls only the <code>printf</code>. On an empty stack top becomes -2, -3… <strong>Fix:</strong> <code>else { printf("%d", stack[top]); top--; }</code>.</p>
+<p>Lesson: test empty, one element, exactly full and one past full.</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 27: corrected code</h4>
+<pre class="wpre"><code>#include &lt;stdio.h&gt;
+#define MAX 10
+int stk[MAX], top = -1;
+
+void push(int x) {
+    if (top == MAX - 1) { printf(&quot;Stack overflow\n&quot;); return; }
+    stk[++top] = x;               // increment, then store
+}
+void pop() {
+    if (top == -1) { printf(&quot;Stack underflow\n&quot;); return; }
+    printf(&quot;Popped %d\n&quot;, stk[top--]);   // read, then decrement
+}
+void display() {
+    for (int i = top; i &gt;= 0; i--) printf(&quot;%d &quot;, stk[i]);
+    printf(&quot;\n&quot;);
+}
+</code></pre>
+<ul>
+<li><code>stk[++top] = x</code>: <strong>pre-increment</strong>, top goes up first, then the new top is used as the index.</li>
+<li><code>stk[top--]</code>: <strong>post-decrement</strong>, the current top is used first, then top goes down.</li>
+<li><strong>Early return</strong> on an error means no <code>else</code> is needed, so Bug 2 cannot happen.</li>
+<li><code>display()</code> prints from the top down to index 0.</li>
+</ul>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 28: menu-driven program</h4>
+<p>The <code>do … while (ch != 4)</code> loop repeats the menu until you choose 4; <code>switch</code> runs the matching case and <code>break</code> stops it falling into the next one.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>You type</th>
+<th>What happens</th>
+<th>Stack</th>
+<th>top</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 10</td>
+<td>push(10)</td>
+<td>10</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1 20</td>
+<td>push(20)</td>
+<td>10 20</td>
+<td>1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>prints "20 10"</td>
+<td>10 20</td>
+<td>1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"Popped 20"</td>
+<td>10</td>
+<td>0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"Popped 10"</td>
+<td>(empty)</td>
+<td>-1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>"Stack underflow"</td>
+<td>(empty)</td>
+<td>-1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>"Exit"</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<h4 style="font-size:18px;margin:26px 0 8px">Slides 29 to 31: applications</h4>
+<ul>
+<li><strong>Balancing symbols:</strong> push each opener; each closer must match the popped opener.</li>
+<li><strong>Infix to postfix/prefix</strong> conversion and evaluation (Part 4).</li>
+<li><strong>Undo/redo</strong> and <strong>browser back/forward:</strong> the latest action or page is popped first.</li>
+<li><strong>Backtracking:</strong> in a maze, push each choice; at a dead end, pop back and try another.</li>
+<li><strong>String reversal:</strong> push "STACK" letter by letter, pop to get "KCATS", in O(n).</li>
+<li>Also: Tower of Hanoi, tree traversals, the JVM (a stack machine), and HP calculators that used postfix (<code>3 ENTER 4 +</code>).</li>
+</ul></div></details>
+<details class="walk"><summary>Part 4: Infix, prefix and postfix (slides 33 to 42)</summary><div class="wbody"><h4 style="font-size:18px;margin:26px 0 8px">Slides 33 and 34: precedence and associativity</h4>
+<p><code>10 + 4 * 5</code> is 30, not 70, because × comes before +. A computer must be told these rules, or use a notation that needs none.</p>
+<p>An expression has <strong>operands</strong> (a, b, 10), <strong>operators</strong> (binary + - * / %, unary minus) and <strong>parentheses</strong>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Operator</th>
+<th>Priority</th>
+<th>Associativity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>( )</td>
+<td>first</td>
+<td>innermost first</td>
+</tr>
+<tr>
+<td>^</td>
+<td>1 (highest)</td>
+<td>right to left</td>
+</tr>
+<tr>
+<td>* / %</td>
+<td>2</td>
+<td>left to right</td>
+</tr>
+<tr>
+<td>+ -</td>
+<td>3 (lowest)</td>
+<td>left to right</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Associativity</strong> breaks ties between equal priorities: 8 - 3 - 2 = (8 - 3) - 2 = 3; but 2 ^ 3 ^ 2 = 2 ^ 9 = 512, because ^ groups from the right.</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 35: evaluate step by step</h4>
+<p>3 + 5 * 7 - 4 ^ 2 → 3 + 5 * 7 - 16 (^) → 3 + 35 - 16 (<em>) → 38 - 16 (left to right) → </em><em>22</em>*</p>
+<p>500 + 5 ^ 3 - (10 + 56) * 9 → 500 + 5 ^ 3 - 66 * 9 (brackets) → 500 + 125 - 66 * 9 (^) → 500 + 125 - 594 (<em>) → 625 - 594 → </em><em>31</em>*</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slides 36 and 37: three notations</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Notation</th>
+<th>Operator position</th>
+<th>Example</th>
+<th>Brackets and precedence needed?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Infix</td>
+<td>between</td>
+<td>a + b</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Prefix (Polish)</td>
+<td>before</td>
+<td>+ a b</td>
+<td>no</td>
+</tr>
+<tr>
+<td>Postfix (RPN)</td>
+<td>after</td>
+<td>a b +</td>
+<td>no; one left-to-right pass with a stack</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>* + 5 6 3</code> can only mean (5 + 6) × 3 = 33. In infix you would need brackets.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Infix</th>
+<th>Prefix</th>
+<th>Postfix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A + B * C</td>
+<td>+ A * B C</td>
+<td>A B C * +</td>
+</tr>
+<tr>
+<td>(A + B) * C</td>
+<td>* + A B C</td>
+<td>A B + C *</td>
+</tr>
+<tr>
+<td>A - B + C</td>
+<td>+ - A B C</td>
+<td>A B - C +</td>
+</tr>
+<tr>
+<td>A - (B + C)</td>
+<td>- A + B C</td>
+<td>A B C + -</td>
+</tr>
+</tbody>
+</table></div>
+<p>The operands keep their order A, B, C; only operators move. Use this to check your answers.</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 38: bracket and move</h4>
+<p>For <strong>a + b * c + (d * e + f) * g</strong>, do operations in precedence order, writing each piece in postfix inside brackets:</p>
+<ol>
+<li>[de<em>] → 2. [de</em>f+] → 3. [bc<em>] → 4. [de</em>f+g<em>] → 5. [abc</em>+] → 6. <strong>abc<em>+de</em>f+g*+</strong></li>
+</ol>
+<p>Prefix, same steps with the operator in front: [<em>de] → [+</em>def] → [<em>bc] → [</em>+<em>defg] → [+a</em>bc] → <strong>++a<em>bc</em>+*defg</strong></p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 39: the stack algorithm</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Operand</td>
+<td>append to output</td>
+</tr>
+<tr>
+<td>(</td>
+<td>push</td>
+</tr>
+<tr>
+<td>)</td>
+<td>pop to output until (, discard both brackets</td>
+</tr>
+<tr>
+<td>Operator</td>
+<td>while the top has higher priority, or equal and left-associative, pop it; then push</td>
+</tr>
+<tr>
+<td>End</td>
+<td>pop everything</td>
+</tr>
+</tbody>
+</table></div>
+<p>An operator waits because its right operand has not arrived yet. A '(' on the stack is a wall that only ')' removes. An incoming ^ does not pop an older ^ (right-associative).</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slide 40: trace A * (B + C) - D / E</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Action</th>
+<th>Stack</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>output</td>
+<td></td>
+<td>A</td>
+</tr>
+<tr>
+<td>*</td>
+<td>push</td>
+<td>*</td>
+<td>A</td>
+</tr>
+<tr>
+<td>(</td>
+<td>push</td>
+<td>* (</td>
+<td>A</td>
+</tr>
+<tr>
+<td>B</td>
+<td>output</td>
+<td>* (</td>
+<td>A B</td>
+</tr>
+<tr>
+<td>+</td>
+<td>top is (, push</td>
+<td>* ( +</td>
+<td>A B</td>
+</tr>
+<tr>
+<td>C</td>
+<td>output</td>
+<td>* ( +</td>
+<td>A B C</td>
+</tr>
+<tr>
+<td>)</td>
+<td>pop + to (</td>
+<td>*</td>
+<td>A B C +</td>
+</tr>
+<tr>
+<td>-</td>
+<td>pop *, push -</td>
+<td>-</td>
+<td>A B C + *</td>
+</tr>
+<tr>
+<td>D</td>
+<td>output</td>
+<td>-</td>
+<td>A B C + * D</td>
+</tr>
+<tr>
+<td>/</td>
+<td>outranks -, push</td>
+<td>- /</td>
+<td>A B C + * D</td>
+</tr>
+<tr>
+<td>E</td>
+<td>output</td>
+<td>- /</td>
+<td>A B C + * D E</td>
+</tr>
+<tr>
+<td>end</td>
+<td>pop / then -</td>
+<td></td>
+<td>A B C + * D E / -</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Result: <code>ABC+*DE/-</code></strong>, which reads back as (A × (B + C)) − (D / E).</p>
+<h4 style="font-size:18px;margin:26px 0 8px">Slides 41 and 42: A + B * C - D</h4>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Action</th>
+<th>Stack</th>
+<th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>output</td>
+<td></td>
+<td>A</td>
+</tr>
+<tr>
+<td>+</td>
+<td>push</td>
+<td>+</td>
+<td>A</td>
+</tr>
+<tr>
+<td>B</td>
+<td>output</td>
+<td>+</td>
+<td>A B</td>
+</tr>
+<tr>
+<td>*</td>
+<td>outranks +, push</td>
+<td>+ *</td>
+<td>A B</td>
+</tr>
+<tr>
+<td>C</td>
+<td>output</td>
+<td>+ *</td>
+<td>A B C</td>
+</tr>
+<tr>
+<td>-</td>
+<td>pop * (higher), pop + (equal), push -</td>
+<td>-</td>
+<td>A B C * +</td>
+</tr>
+<tr>
+<td>D</td>
+<td>output</td>
+<td>-</td>
+<td>A B C * + D</td>
+</tr>
+<tr>
+<td>end</td>
+<td>pop -</td>
+<td></td>
+<td>A B C * + D -</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Answer: <code>ABC*+D-</code>.</strong> The '-' row pops both the higher and the equal operator.</p></div></details>
+<details class="walk"><summary>Part 5: Pitfalls and quick check (slides 44 to 46)</summary><div class="wbody"><div class="scroll"><table>
+<thead>
+<tr>
+<th>Wrong</th>
+<th>Right</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Calling an array stack dynamic</td>
+<td>the array version is static; the linked version is dynamic</td>
+</tr>
+<tr>
+<td>Checking overflow after incrementing top</td>
+<td>check first, then change top</td>
+</tr>
+<tr>
+<td>Evaluating strictly left to right</td>
+<td>apply precedence: 10 + 4 × 5 = 30</td>
+</tr>
+<tr>
+<td>Writing ( or ) in postfix output</td>
+<td>brackets never appear in postfix or prefix</td>
+</tr>
+<tr>
+<td>Treating ^ as left-associative</td>
+<td>2 ^ 3 ^ 2 = 512</td>
+</tr>
+<tr>
+<td>Forgetting to empty the stack at the end</td>
+<td>pop all remaining operators</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Q1. Non-linear among array, stack, tree, queue?</strong> Tree: it branches, so it is hierarchical.</p>
+<p><strong>Q2. Push 1, 2, 3, pop, push 4. Top?</strong> Stack goes 1 → 1 2 → 1 2 3 → 1 2 → 1 2 4. Top is <strong>4</strong>.</p>
+<p><strong>Q3. MAX = 5, top = 4, push(9)?</strong> <strong>Overflow</strong>: top = MAX − 1, so 9 is not stored.</p>
+<p><strong>Q4. 2 + 3 × 4 ^ 2?</strong> 4^2 = 16; 3 × 16 = 48; 2 + 48 = <strong>50</strong>.</p>
+<p><strong>Q5. (A + B) × C to postfix?</strong> ( pushed; A out; + pushed; B out; ) pops +; × pushed; C out; end pops ×. <strong><code>AB+C*</code></strong>.</p>
+<p><strong>Practice:</strong> <code>A+B*C</code> → <code>ABC*+</code>; <code>(A+B)*(C-D)</code> → <code>AB+CD-*</code>; <code>A^B^C</code> → <code>ABC^^</code>; <code>A*B+C/D-E</code> → <code>AB*CD/+E-</code>. Check them with the converter in section 3.</p></div></details>
+<p class="src" style="margin-top:14px">Also available as an editable doc: <a href="https://claude.ai/artifact/EnWzjTyfSzk45LGDRuCuJn">Intro and Stacks, explained in detail</a>.</p>
+</div></section>
+<!-- ================= 1 INTRODUCTION ================= -->
+<section class="mod" id="s1"><div class="wrap">
+<div class="num">Section 1 · Introduction lecture</div>
+<h2>Data, data structures and algorithms</h2>
+<p class="lead">The first lecture sets the vocabulary every later answer uses.</p>
+
+<h3>Data</h3>
+<p><b>Data</b> is a collection of facts from which a conclusion may be drawn. Example: data "temperature 35°C" leads to the conclusion "it is hot". Data can be textual (your name), numeric (your ID), audio (your voice) or video (your voice and picture). Programs read data, store it temporarily, process it and output results.</p>
+
+<h3>Data structure</h3>
+<p>A <b>data structure</b> is a particular way of storing and organising data in a computer so that it can be used efficiently and effectively. It is the logical or mathematical model of a particular organisation of data: a group of data elements grouped together under one name, for example an array of integers.</p>
+<h4 style="margin:18px 0 6px;font-size:17px">Need for data structures</h4>
+<ul><li>They give different levels of organisation to data.</li>
+<li>They tell how data is stored and accessed at its elementary level.</li>
+<li>They provide operations on a group of data, such as adding an item or looking up the highest-priority item.</li>
+<li>They let us manage huge amounts of data efficiently.</li>
+<li>They give fast searching and sorting.</li></ul>
+<p><b>Applied areas:</b> compiler design, operating systems, statistical analysis packages, DBMS, numerical analysis, simulation, artificial intelligence, graphics.</p>
+
+<h3>Classification</h3>
+<svg id="cls" viewBox="0 0 780 300" role="img" aria-label="Data structures split into primitive and non-primitive; non-primitive into linear (stack, queue, linked list) and non-linear (tree, graph)" style="width:100%;height:auto;color:var(--ink);margin:8px 0 16px"></svg>
+<table class="stack"><thead><tr><th>Point</th><th>Primitive</th><th>Non-primitive</th></tr></thead><tbody>
+<tr><td>Nature</td><td>basic structures</td><td>sophisticated structures, derived from primitive ones</td></tr>
+<tr><td>Machine level</td><td>directly operated on by machine instructions</td><td>not directly operated on by machine instructions</td></tr>
+<tr><td>Examples</td><td>integer, floating point, character, string, pointer</td><td>groups of homogeneous (same type) or heterogeneous (different type) elements</td></tr>
+</tbody></table>
+<table class="stack"><thead><tr><th>Point</th><th>Linear</th><th>Non-linear</th></tr></thead><tbody>
+<tr><td>Arrangement</td><td>elements in a sequence forming a linear series</td><td>not arranged sequentially; hierarchical (parent-child) relationship</td></tr>
+<tr><td>Memory</td><td>organised linearly; easy to implement</td><td>more complex</td></tr>
+<tr><td>Examples</td><td>stack, queue, linked list</td><td>tree, graph</td></tr>
+</tbody></table>
+<p><b>Operations on data structures:</b> create, destroy, select (access), update, traverse, insert, delete, search, sort, merge.</p>
+
+<h3>Algorithm</h3>
+<p>An <b>algorithm</b> is a finite set of instructions that accomplishes a particular task: a method that transforms the input of a problem into its output.</p>
+<div class="formula">Algorithm = Input + Process + Output</div>
+<p>A program is an instance of an algorithm, written in a specific programming language.</p>
+<div class="box"><b>What is a good algorithm? (from the slides)</b>It must be correct; finite (in time and size); it must terminate; it must be unambiguous (which step is next is always clear); and it must be space- and time-efficient.</div>
+<p>Textbooks also list five characteristics: <b>input</b>, <b>output</b>, <b>definiteness</b>, <b>finiteness</b>, <b>effectiveness</b>. Learn both lists.</p>
+<p><b>Developing an algorithm:</b> identify the required output, identify the input, then work out the steps that turn input into output (the crucial part). A problem can be solved in many ways; choose the optimal one.</p>
+
+<h3>Pseudocode</h3>
+<p>Natural language is ambiguous, and a programming language ties the algorithm to one language. <b>Pseudocode</b> is the balance: a shorthand mixture of natural language and programming constructs, written systematically, simple and precise, with comments for clarity.</p>
+<table class="stack"><thead><tr><th>Component</th><th>Form</th><th>Example</th></tr></thead><tbody>
+<tr><td>Assignment</td><td><code>←</code></td><td><code>sum ← sum + 5</code></td></tr>
+<tr><td>Equality test</td><td><code>=</code></td><td><code>if num % 2 = 0 then</code></td></tr>
+<tr><td>Decision</td><td><code>if … then … [else …] end if</code></td><td>pass/fail on marks &gt; 50</td></tr>
+<tr><td>Pre-condition loop</td><td><code>while cond do … end while</code></td><td>may run zero times</td></tr>
+<tr><td>For loop</td><td><code>for i ← 0; i &lt; 5; i ← i + 2 do</code></td><td>runs for i = 0, 2, 4</td></tr>
+<tr><td>Post-condition loop</td><td><code>do … while cond</code></td><td>body runs at least once</td></tr>
+<tr><td>Method</td><td><code>integer sum(integer a, integer b)</code></td><td><code>return result</code></td></tr>
+<tr><td>Comments</td><td><code>// …</code> or <code>/* … */</code></td><td></td></tr>
+<tr><td>Arrays</td><td><code>A[i]</code>, indexed A[0] to A[n − 1]</td><td></td></tr>
+</tbody></table>
+<div class="ex"><b>Worked example: the slides' loop questions</b>
+<code>while counter &lt; 5 do print "Welcome"; counter ← counter + 1</code>: counter starting at 0 prints 5 times; starting at 7 prints nothing.<br>
+<code>for counter ← 0; counter &lt; 5; counter ← counter + 2</code> prints 3 times (0, 2, 4).<br>
+<code>do print "Welcome"; counter ← counter + 1 while counter &lt; 5</code> with counter = 10 prints once: a post-condition loop always runs once.</div>
+<div class="ex"><b>Worked example: maximum of a, b, c (slide 15)</b>
+<div class="pc">Input a, b, c
+max ← a
+if b > max then max ← b
+if c > max then max ← c
+print max</div>The order matters: max must be set before it is compared.</div>
+<div class="ex"><b>Worked example: weekly wages (slide 30)</b>
+<div class="pc">Input hours_worked, pay_rate
+if hours_worked <= 40 then
+    gross_pay ← pay_rate × hours_worked
+else
+    basic_pay ← pay_rate × 40
+    over_time ← hours_worked − 40
+    over_time_pay ← 1.5 × pay_rate × over_time
+    gross_pay ← basic_pay + over_time_pay
+end if
+print gross_pay</div>Rate 100, 45 hours: 100 × 40 + 1.5 × 100 × 5 = 4000 + 750 = 4750.</div>
+<div class="ex"><b>Worked example: homework 1, largest when the count is unknown</b>
+<div class="pc">read x
+max ← x
+while more numbers remain do
+    read x
+    if x > max then max ← x
+end while
+print max</div></div>
+<div class="ex"><b>Worked example: homework 2, average of n numbers</b>
+<div class="pc">Input n, A[0..n−1]
+sum ← 0
+for i ← 0; i < n; i ← i + 1 do
+    sum ← sum + A[i]
+end for
+avg ← sum / n
+print avg</div>For [4, 5, 14, 20, 3, 6]: sum 52, n 6, average 8.67.</div>
+<h3>Lecture slides</h3><div class="deck" data-d="intro" data-n="32" data-t="Introduction to Data Structures and Algorithms (6 Jan)"></div><h3>From the textbooks</h3><div class="book"><b>Lipschutz (Schaum's), §1.2: elementary data organisation</b><ul><li>A data item that is split into subitems (a name into first, middle and last) is a <b>group item</b>; one that cannot be split (a roll number) is an <b>elementary item</b>.</li><li>An <b>entity</b> has <b>attributes</b>, and each attribute takes values from a range. Entities with the same attributes form an <b>entity set</b>.</li><li>Data is organised as a hierarchy: a <b>field</b> holds one attribute, a <b>record</b> is the set of field values of one entity, and a <b>file</b> is the set of records of an entity set.</li><li>A field whose value is different in every record, so it identifies the record, is a <b>primary key</b> (an automobile's serial number; a member's name in a club file, but not the address, which family members can share).</li><li>Records are <b>fixed-length</b> (every record has the same items and space) or <b>variable-length</b> (a student record lists a different number of courses).</li><li>Studying any data structure has three steps: (1) its logical or mathematical description, (2) its implementation on a computer, (3) quantitative analysis: memory needed and time to process.</li></ul></div><div class="book"><b>Weiss, §1.3 and Chapter 1: what the course book expects</b><p>Weiss writes algorithms in C++; our lab uses C. The ideas and pseudocode carry over directly, only the syntax differs (classes and templates in Weiss, structs and functions in C).</p></div><div class="quiz" data-q="1"></div>
+</div></section>
+
+<!-- ================= 2 STACK ================= -->
+<section class="mod" id="s2"><div class="wrap">
+<div class="num">Section 2 · Stacks</div>
+<h2>Stack and its array implementation</h2>
+<p class="lead">A stack is an ordered group of homogeneous items where insertion and deletion happen at the same end, the top. The last element added is the first removed: LIFO.</p>
+<svg id="pushseq" viewBox="0 0 620 170" role="img" aria-label="Pushing A, B, C, D, E one at a time; top moves up each time" style="width:100%;height:auto;color:var(--ink)"></svg>
+
+<h3>Stack ADT and operations</h3>
+<table class="stack"><thead><tr><th>Operation</th><th>What it does</th><th>Error case</th></tr></thead><tbody>
+<tr><td>PUSH</td><td>insert an item at the top</td><td>overflow if full (top = MAX − 1)</td></tr>
+<tr><td>POP</td><td>remove and return the top item</td><td>underflow if empty (top = −1)</td></tr>
+<tr><td>PEEK</td><td>return the top item without removing it</td><td>empty stack</td></tr>
+<tr><td>STATUS</td><td>report the present state: empty, full, number of items</td><td></td></tr>
+<tr><td>DISPLAY</td><td>show all elements, top to bottom</td><td>empty stack</td></tr>
+</tbody></table>
+
+<h3>Representation</h3>
+<p><b>Array:</b> declare an array of fixed size (the maximum size of the stack) and a variable <code>top</code> holding the index of the top element. The bottom element is at index 0; increment top after a push, decrement after a pop. <b>Linked list:</b> a pointer <code>top</code> points to the first node, which is the stack top (Module 2).</p>
+
+<h3>Push and pop algorithms</h3>
+<div class="pc">Algorithm PUSH(STACK, TOP, MAX, VAL)
+Step 1: IF TOP = MAX − 1 THEN print "OVERFLOW"; go to Step 4
+Step 2: SET TOP ← TOP + 1
+Step 3: SET STACK[TOP] ← VAL
+Step 4: END
+
+Algorithm POP(STACK, TOP)
+Step 1: IF TOP = −1 THEN print "UNDERFLOW"; go to Step 4
+Step 2: SET VAL ← STACK[TOP]
+Step 3: SET TOP ← TOP − 1
+Step 4: END</div>
+
+<h3>C implementation (slides' style)</h3>
+<div class="code"><pre>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#define MAXSIZE 5
+
+int st[MAXSIZE];
+int top;
+
+void create()  { top = -1; }
+
+int isempty()  { return top == -1; }
+int isfull()   { return top == MAXSIZE - 1; }
+
+void push(int element) {
+    if (isfull()) { printf("\nStack overflow"); return; }
+    top++;
+    st[top] = element;
+}
+
+int pop() {
+    if (isempty()) { printf("\nStack underflow"); return -1; }
+    return st[top--];          // read, then move down
+}
+
+int peek() {
+    if (isempty()) { printf("\nStack is empty"); return -1; }
+    return st[top];
+}
+
+void display() {
+    if (isempty()) { printf("\nStack is empty"); return; }
+    for (int i = top; i &gt;= 0; i--) printf("%d ", st[i]);
+    printf("\n");
+}
+
+void status() {
+    printf("Elements: %d, empty: %s, full: %s\n", top + 1,
+           isempty() ? "yes" : "no", isfull() ? "yes" : "no");
+}
+
+int main() {
+    create();
+    push(10); push(20); push(30);
+    display();                       // 30 20 10
+    printf("Popped %d\n", pop());    // 30
+    printf("Top is %d\n", peek());   // 20
+    status();                        // Elements: 2
+    return 0;
+}</pre><button>Copy</button></div>
+<p class="src">The slides call <code>exit(-1)</code> on overflow and underflow; the lab uses <code>return</code>. Either is accepted. Every operation is O(1).</p>
+
+<div class="tool"><b>Stack simulator (MAX = 5)</b>
+<div class="row" style="margin-top:10px"><input id="sv" type="number" placeholder="25" style="width:110px" aria-label="Value to push"><button id="spu">Push</button><button id="spo">Pop</button><button id="spe">Peek</button><button id="srs">Reset</button></div>
+<p id="serr" class="err"></p>
+<div style="display:flex;gap:20px;align-items:flex-end;flex-wrap:wrap"><div id="scol" style="display:flex;flex-direction:column-reverse;gap:4px;width:170px"></div>
+<div class="mono" style="font-size:14px">top = <b id="stop">-1</b><br>items = <b id="ssz">0</b></div></div>
+<p id="sout" class="mono" style="font-size:13px;margin:10px 0 0;white-space:pre-wrap">create(): top = -1</p></div>
+
+<h3>Applications of stack (slides)</h3>
+<ul><li>Evaluating expressions with operands and operators.</li>
+<li>Converting one notation to another (infix to postfix or prefix).</li>
+<li>Parenthesis matching and backtracking.</li>
+<li>Function calls: storing activation records and deleting them on return; recursion.</li>
+<li>Reversing data or strings.</li>
+<li>Towers of Hanoi.</li></ul>
+<div class="ex"><b>Worked example: trace</b>
+MAX = 5: push 4, push 7, pop, push 9, push 2, pop, push 6. Popped values 7 and 2. Final stack bottom to top: 4 9 6, top = 2.</div>
+<h3>Lecture slides</h3><div class="deck" data-d="stack" data-n="23" data-t="Linear Data Structures: Stacks (6 Jan)"></div><h3>From the textbooks</h3><div class="book"><b>Weiss, §3.6.1–3.6.2: stack model and implementation</b><ul><li>A stack is a <b>list</b> restricted so that insertions and deletions happen at one position only, the end called the top. Only the top element is visible.</li><li>Fundamental operations: <code>push</code> (insert), <code>pop</code> (delete the most recently inserted) and <code>top</code> (examine it without removing).</li><li>A pop or top on an empty stack is an <b>error in the ADT</b>. Running out of space on a push is only an <b>implementation limit</b>, not an ADT error: a linked stack never fills.</li><li><b>Array implementation:</b> keep the array and <code>topOfStack</code>, which is −1 for an empty stack. Push: increment topOfStack, then store. Pop: take theArray[topOfStack], then decrement.</li><li><b>Linked implementation:</b> push inserts at the front of a singly linked list; pop deletes the front node; top reads the front node.</li><li>All operations are constant time, and very fast: many machines have push and pop as single instructions. Weiss calls the stack probably the most fundamental data structure after the array.</li></ul></div><div class="book"><b>Lipschutz, §6.2: stacks</b><ul><li>Elements leave a stack in the <b>reverse order</b> of insertion. If AAA, BBB, CCC, DDD, EEE, FFF are pushed in that order, EEE cannot be popped before FFF, DDD not before EEE and FFF, and so on.</li><li>The book writes a stack as a list whose right-most element is the top: <code>STACK: AAA, BBB, CCC, DDD, EEE, FFF</code>.</li><li>Everyday pictures: a stack of dishes, of coins, of folded towels.</li><li>The words push and pop are used only for stacks.</li><li>Its C version passes the stack and a pointer to top into each function: <code>void push(int s[], int *top, int val)</code>, so one function can serve several stacks.</li><li><b>Linked stack</b> (Procedures 6.3 and 6.4, covered in Module 2): push takes a node from the free-storage list AVAIL, stores ITEM and links it in front of TOP; overflow means AVAIL = NULL. Pop copies INFO[TOP], moves TOP to the next node and returns the old node to AVAIL; underflow means TOP = NULL.</li></ul></div><div class="quiz" data-q="2"></div>
+</div></section>
+
+<!-- ================= 3 EXPRESSIONS ================= -->
+<section class="mod" id="s3"><div class="wrap">
+<div class="num">Section 3 · Applications of stack</div>
+<h2>Parentheses, conversion and evaluation of expressions</h2>
+<p class="lead">The most-tested stack topic. Practise every conversion by hand, then check it with the tool.</p>
+
+<h3>Nested parentheses check</h3>
+<p>An expression's parentheses are correct when (1) there are equal numbers of left and right parentheses, and (2) every right parenthesis is preceded by a matching left one.</p>
+<p><code>((A+B)</code> violates condition 1. <code>)A+B(-C</code> violates condition 2.</p>
+<div class="pc">for each character c, left to right:
+    if c is an opening bracket: push c
+    if c is a closing bracket:
+        if stack is empty → unbalanced (condition 2)
+        pop; if popped bracket does not match c → unbalanced
+at the end: stack empty → balanced, else unbalanced (condition 1)</div>
+<div class="ex"><b>Worked example: braces (slide 12)</b>
+<code>abc{defg{ijk}{l{mn}}op}qr</code> is balanced: every <code>}</code> meets an earlier <code>{</code> and the stack is empty at the end.<br>
+<code>abc{def}}{ghij{kl}m</code> is not: the second <code>}</code> arrives when the stack is already empty.</div>
+
+<h3>Infix, prefix and postfix</h3>
+<p>An arithmetic expression has operands (variables or constants) and operators (unary, binary, relational, Boolean) and parentheses.</p>
+<table class="stack"><thead><tr><th>Notation</th><th>Operator position</th><th>Example</th></tr></thead><tbody>
+<tr><td>Infix</td><td>between operands</td><td><code>a + b</code></td></tr>
+<tr><td>Prefix (Polish)</td><td>before operands</td><td><code>+ a b</code></td></tr>
+<tr><td>Postfix (reverse Polish)</td><td>after operands</td><td><code>a b +</code></td></tr>
+</tbody></table>
+<div class="ex"><b>Worked example: why precedence matters (slide 3)</b>
+x = a / b − c + d * e − a * c with a = 4, b = c = 2, d = e = 3.<br>
+Correct (precedence and left-to-right associativity): ((4/2) − 2) + (3*3) − (4*2) = 0 + 9 − 8 = 1.<br>
+A wrong grouping, (4/(2−2+3)) * (3−4) * 2, gives −2.67. The compiler needs fixed rules, and postfix removes the ambiguity entirely: <code>ab/c-de*+ac*-</code>.</div>
+<table class="stack"><thead><tr><th>Operator</th><th>Precedence</th><th>Associativity</th></tr></thead><tbody>
+<tr><td><code>^</code></td><td>highest (3)</td><td>right to left</td></tr>
+<tr><td><code>* / %</code></td><td>2</td><td>left to right</td></tr>
+<tr><td><code>+ −</code></td><td>lowest (1)</td><td>left to right</td></tr>
+</tbody></table>
+
+<h3>Infix to postfix: algorithm (slide 8)</h3>
+<ol><li>Scan the infix expression from left to right.</li>
+<li>If the symbol is an operand, add it to the postfix output.</li>
+<li>If it is <code>(</code>, push it.</li>
+<li>If it is an operator: if the stack is empty or the top is <code>(</code>, push it. If it has higher priority than the top, push it. Otherwise pop the top to the output and repeat this step.</li>
+<li>If it is <code>)</code>, pop to the output until <code>(</code>; pop and discard the <code>(</code>.</li>
+<li>At the end, pop all remaining operators to the output.</li></ol>
+<p class="src">"Higher priority than the top" means equal-priority operators are popped first (left associativity). The one exception is <code>^</code>, which is right-associative: a new <code>^</code> does not pop an older <code>^</code>.</p>
+
+<div class="ex"><b>Worked example 1: A * (B + C) − D / E (slides 9–21)</b>
+<table style="font-size:14px"><thead><tr><th>Symbol</th><th>Stack</th><th>Output</th></tr></thead><tbody>
+<tr><td>A</td><td></td><td>A</td></tr><tr><td>*</td><td>*</td><td>A</td></tr><tr><td>(</td><td>* (</td><td>A</td></tr><tr><td>B</td><td>* (</td><td>AB</td></tr><tr><td>+</td><td>* ( +</td><td>AB</td></tr><tr><td>C</td><td>* ( +</td><td>ABC</td></tr><tr><td>)</td><td>*</td><td>ABC+</td></tr><tr><td>−</td><td>−</td><td>ABC+*</td></tr><tr><td>D</td><td>−</td><td>ABC+*D</td></tr><tr><td>/</td><td>− /</td><td>ABC+*D</td></tr><tr><td>E</td><td>− /</td><td>ABC+*DE</td></tr><tr><td>end</td><td></td><td><b>ABC+*DE/−</b></td></tr></tbody></table></div>
+<div class="ex"><b>Worked example 2: (a + b − c) * d − (e + f)</b>Postfix <b>ab+c−d*ef+−</b>. Note <code>+</code> is popped when <code>−</code> arrives inside the brackets (equal priority).</div>
+<div class="ex"><b>Worked example 3: a − (b + c * d) / e</b>Postfix <b>abcd*+e/−</b>.</div>
+<div class="ex"><b>Worked example 4: ((A + B) * (C − E)) / (F + G)</b>Postfix <b>AB+CE−*FG+/</b>.</div>
+<div class="ex"><b>Worked example 5: a + b * c + (d * e + f) * g, by bracketing (slide 7)</b>
+a + [bc*] + [de*f+] * g → a + [bc*] + [de*f+g*] → [abc*+] + [de*f+g*] → <b>abc*+de*f+g*+</b>. Prefix by the same method: <b>++a*bc*+*defg</b>.</div>
+
+<h3>Infix to prefix (slide 44)</h3>
+<ol><li>Reverse the infix expression.</li>
+<li>Change every <code>(</code> to <code>)</code> and every <code>)</code> to <code>(</code>.</li>
+<li>Convert the result to postfix (here, an equal-priority operator on the stack is not popped, except for <code>^</code>).</li>
+<li>Reverse that postfix: this is the prefix expression.</li></ol>
+<div class="ex"><b>Worked example: (A + B ^ C) * D + E ^ 5</b>
+Reverse and swap brackets: <code>5^E+D*(C^B+A)</code>. Postfix of that: <code>5E^DCB^A+*+</code>. Reverse: <b>+*+A^BCD^E5</b>.</div>
+
+<div class="tool"><b>Converter: postfix steps and prefix result</b>
+<div class="row" style="margin-top:10px"><input id="inf" value="A*(B+C)-D/E" style="flex:1 1 220px" aria-label="Infix expression"><button id="ist">Step</button><button id="iall">Run all</button><button id="irs">Clear</button></div>
+<p id="ierr" class="err"></p>
+<div class="scroll"><table id="itab" style="font-size:14px;min-width:440px"><thead><tr><th>Symbol</th><th>Stack (bottom → top)</th><th>Output</th><th>Action</th></tr></thead><tbody></tbody></table></div>
+<p id="ipre" class="mono" style="font-size:14px;margin:0"></p></div>
+
+<h3>Evaluating a postfix expression (slide 2)</h3>
+<ol><li>Create an empty stack and scan the postfix expression left to right.</li>
+<li>Operand: push it.</li>
+<li>Operator: pop twice. The first pop is B (right operand), the second is A (left operand). Compute A op B and push the result.</li>
+<li>At the end, the value on the stack is the answer.</li></ol>
+<div class="ex"><b>Worked example: abc+d*f/− with a = 6, b = 3, c = 6, d = 5, f = 9 (slide 4)</b>
+Postfix 6 3 6 + 5 * 9 / −. Push 6, 3, 6 · + : 3 + 6 = 9 → [6 9] · push 5 · * : 9 × 5 = 45 → [6 45] · push 9 · / : 45 / 9 = 5 → [6 5] · − : 6 − 5 = 1. <b>Answer 1.</b></div>
+<div class="ex"><b>Worked example: 7 4 −3 * 1 5 + / * (slide 8)</b>
+4 × −3 = −12 → [7 −12] · 1 + 5 = 6 → [7 −12 6] · −12 / 6 = −2 → [7 −2] · 7 × −2 = −14. <b>Answer −14.</b></div>
+<div class="tool"><b>Postfix evaluator</b> (separate tokens with spaces)
+<div class="row" style="margin-top:10px"><input id="pfx" value="6 5 2 3 + 8 * + 3 + *" style="flex:1 1 220px" aria-label="Postfix expression"><button id="pev">Evaluate</button></div>
+<p id="perr" class="err"></p>
+<div class="scroll"><table id="ptab" style="font-size:14px;min-width:380px"><thead><tr><th>Token</th><th>Action</th><th>Stack</th></tr></thead><tbody></tbody></table></div></div>
+
+<h3>Evaluating prefix</h3>
+<p>Same as postfix, but scan <b>right to left</b>, and the first pop is the <b>left</b> operand. Example: <code>- * 2 3 4</code> → push 4, 3, 2 · * : 2 × 3 = 6 · − : 6 − 4 = 2.</p>
+
+<h3>C: infix to postfix and postfix evaluation (lab experiments 2 and 3)</h3>
+<div class="code"><pre>#include &lt;stdio.h&gt;
+#include &lt;ctype.h&gt;
+#define MAX 100
+
+char st[MAX]; int top = -1;
+void push(char c) { st[++top] = c; }
+char pop()        { return st[top--]; }
+int prec(char c) {
+    if (c == '^') return 3;
+    if (c == '*' || c == '/' || c == '%') return 2;
+    if (c == '+' || c == '-') return 1;
+    return 0;                       // '('
+}
+
+void toPostfix(char *in, char *out) {
+    int k = 0;
+    for (int i = 0; in[i]; i++) {
+        char c = in[i];
+        if (isalnum(c)) out[k++] = c;
+        else if (c == '(') push(c);
+        else if (c == ')') {
+            while (st[top] != '(') out[k++] = pop();
+            pop();                  // discard '('
+        } else {
+            while (top != -1 &amp;&amp; st[top] != '(' &amp;&amp;
+                   (prec(st[top]) &gt; prec(c) ||
+                   (prec(st[top]) == prec(c) &amp;&amp; c != '^')))
+                out[k++] = pop();
+            push(c);
+        }
+    }
+    while (top != -1) out[k++] = pop();
+    out[k] = '\0';
+}
+
+int ev[MAX]; int etop = -1;
+int evalPostfix(char *p) {          // single-digit operands
+    for (int i = 0; p[i]; i++) {
+        char c = p[i];
+        if (isdigit(c)) ev[++etop] = c - '0';
+        else {
+            int b = ev[etop--], a = ev[etop--];
+            switch (c) {
+                case '+': ev[++etop] = a + b; break;
+                case '-': ev[++etop] = a - b; break;
+                case '*': ev[++etop] = a * b; break;
+                case '/': ev[++etop] = a / b; break;
+            }
+        }
+    }
+    return ev[etop];
+}
+
+int main() {
+    char in[MAX], out[MAX];
+    printf("Infix: ");
+    scanf("%99s", in);
+    toPostfix(in, out);
+    printf("Postfix: %s\n", out);
+    printf("Value of 636+5*9/-: %d\n", evalPostfix("636+5*9/-"));  // 1
+    return 0;
+}</pre><button>Copy</button></div>
+<h3>Lecture slides</h3><div class="deck" data-d="expr" data-n="44" data-t="Evaluation of Arithmetic Expressions (6 Jan)"></div><div class="deck" data-d="eval" data-n="13" data-t="Evaluation of Expressions (6 Jan)"></div><h3>From the textbooks</h3><div class="book"><b>Weiss, §3.6.3: balancing symbols</b><ul><li>Compilers can produce pages of errors from one missing brace, so a checker that confirms every <code>) ] }</code> matches its opener is useful. <code>[()]</code> is legal, <code>[(])</code> is wrong.</li><li>Algorithm: push openers; on a closer, report an error if the stack is empty, otherwise pop and report an error if the popped symbol does not match; at end of input, a non-empty stack is an error.</li><li>It runs in linear time, in one pass, and can work while input is still arriving (online).</li></ul></div><div class="book"><b>Weiss, §3.6.3: postfix expressions</b><ul><li>Calculator example: entering 4.99 + 5.99 + 6.99 × 1.06 gives 19.05 on a simple calculator (left to right) but 18.39 on a scientific one (× first). Postfix removes the doubt: <code>4.99 1.06 × 5.99 + 6.99 1.06 × +</code>.</li><li>Postfix is also called <b>reverse Polish notation</b>. Evaluation: push numbers; on an operator, pop two, apply it, push the result. It needs no precedence rules and takes O(N) time.</li><li>Worked example: <code>6 5 2 3 + 8 * + 3 + *</code> → 2+3 = 5; 5×8 = 40; 5+40 = 45; 45+3 = 48; 6×48 = <b>288</b>.</li></ul></div><div class="book"><b>Weiss, §3.6.3: infix to postfix</b><ul><li>Operands go straight to output. Operators wait on the stack (the stack holds <b>pending</b> operators).</li><li>On <code>)</code>, pop to output until <code>(</code>, which is popped but not printed.</li><li>On any other symbol, pop until an entry of <b>lower</b> priority is on top, then push the new symbol. A <code>(</code> is never popped except by <code>)</code>: it has the highest precedence while coming in and the lowest once on the stack.</li><li>At end of input, pop everything.</li><li><code>a + b * c + (d * e + f) * g</code> → <b>abc*+de*f+g*+</b>, in O(N) time, one pass.</li><li><code>a − b − c</code> becomes <code>ab−c−</code>, not <code>abc−−</code>, because − associates left to right. Exponentiation associates right to left: 2^2^3 = 2^8 = 256, not 4^3 = 64, so an incoming ^ must not pop an older ^.</li></ul><table style="font-size:14px"><thead><tr><th>Expression</th><th>Stack at the third operator</th><th>Action</th></tr></thead><tbody><tr><td>a*b−c+d</td><td>−</td><td>− is completed; + is pushed</td></tr><tr><td>a/b+c*d</td><td>+</td><td>nothing completed; * pushed</td></tr><tr><td>a−b*c/d</td><td>− *</td><td>* completed; / pushed</td></tr><tr><td>a−b*c+d</td><td>− *</td><td>* and − completed; + pushed</td></tr></tbody></table></div><div class="quiz" data-q="3"></div>
+</div></section>
+
+<!-- ================= 4 RECURSION AND HANOI ================= -->
+<section class="mod" id="s4"><div class="wrap">
+<div class="num">Section 4 · Role of stack in recursion</div>
+<h2>Recursion and the Towers of Hanoi</h2>
+<p class="lead">Every function call pushes a record on the system stack; every return pops it. Recursion is just many such pushes.</p>
+
+<h3>Recursion and the stack</h3>
+<p>A function that calls itself is <b>recursive</b>. Each call needs its own copy of the parameters, local variables and the return address. These are stored in an <b>activation record</b> (stack frame) pushed on the system stack. When a call finishes, its record is popped and control returns to the address saved in it. A recursive function must have a <b>base case</b> that stops the calls; otherwise the stack overflows.</p>
+<div class="code"><pre>int fact(int n) {
+    if (n == 0) return 1;          // base case
+    return n * fact(n - 1);        // recursive case
+}</pre><button>Copy</button></div>
+<div class="ex"><b>Worked example: the stack during fact(3)</b>
+<table style="font-size:14px"><thead><tr><th>Step</th><th>Stack (bottom → top)</th><th>Event</th></tr></thead><tbody>
+<tr><td>1</td><td>fact(3)</td><td>push; needs fact(2)</td></tr>
+<tr><td>2</td><td>fact(3) fact(2)</td><td>push; needs fact(1)</td></tr>
+<tr><td>3</td><td>fact(3) fact(2) fact(1)</td><td>push; needs fact(0)</td></tr>
+<tr><td>4</td><td>fact(3) fact(2) fact(1) fact(0)</td><td>base case returns 1; pop</td></tr>
+<tr><td>5</td><td>fact(3) fact(2) fact(1)</td><td>returns 1 × 1 = 1; pop</td></tr>
+<tr><td>6</td><td>fact(3) fact(2)</td><td>returns 2 × 1 = 2; pop</td></tr>
+<tr><td>7</td><td>fact(3)</td><td>returns 3 × 2 = 6; pop, stack empty</td></tr></tbody></table></div>
+<p><b>Applications of recursion (slides):</b> factorial, Fibonacci series, GCD of two numbers, binary equivalent of a decimal number, Towers of Hanoi.</p>
+<div class="code"><pre>int fib(int n) { return n &lt;= 1 ? n : fib(n - 1) + fib(n - 2); }
+int gcd(int a, int b) { return b == 0 ? a : gcd(b, a % b); }
+void binary(int n) { if (n &gt; 1) binary(n / 2); printf("%d", n % 2); }</pre><button>Copy</button></div>
+
+<h3>Towers of Hanoi</h3>
+<p><b>Given:</b> three poles, and n discs of different sizes on the first pole, smallest at the top. <b>Goal:</b> move all discs from the left pole to the right one. <b>Conditions:</b> move one disc at a time; a disc may go only on an empty pole or on a larger disc.</p>
+<div class="box"><b>Recursive idea</b>To move n discs from source to destination using the auxiliary pole: (1) move the top n − 1 discs from source to auxiliary, (2) move the largest disc from source to destination, (3) move the n − 1 discs from auxiliary to destination. The base case n = 1 is a single move.</div>
+<div class="pc">Algorithm TOH(n, source, dest, aux)
+if n = 1 then
+    move disc 1 from source to dest
+else
+    TOH(n − 1, source, aux, dest)
+    move disc n from source to dest
+    TOH(n − 1, aux, dest, source)
+end if</div>
+<div class="code"><pre>#include &lt;stdio.h&gt;
+int moves = 0;
+
+void toh(int n, char src, char dst, char aux) {
+    if (n == 1) {
+        printf("Move disc 1 from %c to %c\n", src, dst);
+        moves++;
+        return;
+    }
+    toh(n - 1, src, aux, dst);
+    printf("Move disc %d from %c to %c\n", n, src, dst);
+    moves++;
+    toh(n - 1, aux, dst, src);
+}
+
+int main() {
+    int n;
+    printf("Number of discs: ");
+    scanf("%d", &amp;n);
+    toh(n, 'A', 'C', 'B');
+    printf("Total moves: %d\n", moves);   // 2^n - 1
+    return 0;
+}</pre><button>Copy</button></div>
+<div class="formula">Moves M(n) = 2 M(n − 1) + 1, M(1) = 1 &nbsp;→&nbsp; M(n) = 2ⁿ − 1</div>
+<div class="ex"><b>Worked example: n = 3, A to C using B (7 moves)</b>
+1 A→C · 2 A→B · 1 C→B · 3 A→C · 1 B→A · 2 B→C · 1 A→C. For n = 4: 15 moves; n = 10: 1023 moves. Time O(2ⁿ); the stack depth is n.</div>
+<div class="tool"><b>Towers of Hanoi player</b>
+<div class="row" style="margin-top:10px"><label for="hn">Discs</label><select id="hn"><option>2</option><option selected>3</option><option>4</option><option>5</option></select><button id="hstep">Next move</button><button id="hall">Finish</button><button id="hrs">Reset</button></div>
+<div class="fig" style="min-height:190px;margin-top:10px"><svg id="hsvg" role="img" aria-label="Three poles A, B and C with discs"></svg></div>
+<p id="hout" class="mono" style="font-size:13px;margin:6px 0 0;white-space:pre-wrap"></p></div>
+<h3>Lecture slides</h3><div class="deck" data-d="eval" data-n="13" data-t="Role of stack in recursion (slides 9–10)" data-s="9-10"></div><div class="deck" data-d="hanoi" data-n="13" data-t="Towers of Hanoi (6 Jan)"></div><h3>From the textbooks</h3><div class="book"><b>Weiss, §1.3: rules of recursion</b><ul><li>A function defined in terms of itself is recursive. Example: f(0) = 0, f(x) = 2f(x − 1) + x², giving f(1) = 1, f(2) = 6, f(3) = 21, f(4) = 58.</li><li>It is not circular logic: f(5) is computed from f(4), a <i>different</i> instance, which in turn needs f(3), and so on down to the base case.</li><li><b>Rule 1, base cases:</b> some cases must be solved without recursion. <b>Rule 2, making progress:</b> every recursive call must move towards a base case.</li><li>Breaking rule 2: <code>bad(n)</code> returning <code>bad(n/3 + 1) + n − 1</code> calls bad(1) from bad(1) forever, so it fails for every n except 0, and the program crashes when its bookkeeping space runs out.</li><li>Example: print a number digit by digit with <code>printOut(n)</code>: if n ≥ 10, call printOut(n / 10), then print n % 10.</li></ul></div><div class="book"><b>Weiss, §3.6.3: function calls use a stack</b><ul><li>On every call the system saves the caller's local variables (in registers) and the <b>return address</b>, so the new function can reuse the registers.</li><li>These are saved in an <b>activation record</b> or <b>stack frame</b> on top of a stack. On return the top frame restores everything and is removed.</li><li>A call and its return behave like an open and a close bracket, which is why the bracket-matching idea works here.</li><li>Too many active calls exhaust the stack: running out of stack space is fatal, and usually means runaway recursion (a missing base case).</li><li>Even correct recursion can overflow: printing a 200 000-item container by recursing once per item uses 200 000 frames. Such <b>tail recursion</b> (the recursive call is the last statement) is easily turned into a loop.</li></ul></div><div class="quiz" data-q="4"></div>
+</div></section>
+
+<!-- ================= 5 QUEUE ================= -->
+<section class="mod" id="s5"><div class="wrap">
+<div class="num">Section 5 · Queues</div>
+<h2>Queue and its array implementation</h2>
+<p class="lead">A queue is an ordered group of homogeneous items with two ends: elements are added at the rear and removed from the front. The element added first is removed first: FIFO.</p>
+<h3>Queue ADT</h3>
+<p><b>Enqueue</b> inserts at the rear; <b>dequeue</b> deletes from the front. Also: peek/front, isEmpty, isFull, display.</p>
+<h3>Array representation</h3>
+<p>Every queue has two variables: <b>FRONT</b> (where deletions happen) and <b>REAR</b> (where insertions happen). Start with FRONT = REAR = −1.</p>
+<div class="ex"><b>Worked example (slide 5)</b>
+Queue holds 12 9 7 18 14 36 at indexes 0–5: FRONT = 0, REAR = 5. Enqueue 45: REAR becomes 6 and Q[6] = 45. Dequeue: FRONT becomes 1 (12 is deleted). Now FRONT = 1, REAR = 6.</div>
+<div class="pc">Algorithm ENQUEUE(QUEUE, MAX, FRONT, REAR, VAL)
+Step 1: IF REAR = MAX − 1 THEN print "OVERFLOW"; go to Step 4
+Step 2: IF FRONT = −1 AND REAR = −1 THEN SET FRONT ← REAR ← 0
+        ELSE SET REAR ← REAR + 1
+Step 3: SET QUEUE[REAR] ← VAL
+Step 4: EXIT
+
+Algorithm DEQUEUE(QUEUE, FRONT, REAR)
+Step 1: IF FRONT = −1 OR FRONT > REAR THEN print "UNDERFLOW"
+        ELSE SET VAL ← QUEUE[FRONT]; SET FRONT ← FRONT + 1
+Step 2: EXIT</div>
+<div class="code"><pre>#include &lt;stdio.h&gt;
+#define MAX 5
+int q[MAX];
+int front = -1, rear = -1;
+
+void enqueue(int val) {
+    if (rear == MAX - 1) { printf("Queue Overflow\n"); return; }
+    if (front == -1 &amp;&amp; rear == -1) front = rear = 0;
+    else rear++;
+    q[rear] = val;
+}
+
+int dequeue() {
+    if (front == -1 || front &gt; rear) { printf("Queue Underflow\n"); return -1; }
+    return q[front++];
+}
+
+int peek() {
+    if (front == -1 || front &gt; rear) { printf("Queue is empty\n"); return -1; }
+    return q[front];
+}
+
+void display() {
+    if (front == -1 || front &gt; rear) { printf("Queue is empty\n"); return; }
+    for (int i = front; i &lt;= rear; i++) printf("%d ", q[i]);
+    printf("\n");
+}
+
+int main() {
+    enqueue(10); enqueue(20); enqueue(30);
+    display();                           // 10 20 30
+    printf("Dequeued %d\n", dequeue());  // 10
+    display();                           // 20 30
+    return 0;
+}</pre><button>Copy</button></div>
+<h3>Applications of queues (slides)</h3>
+<ul><li>Waiting lists for one shared resource: printer, disk, CPU.</li>
+<li>Asynchronous data transfer between processes: IO buffers, pipes, file IO, sockets.</li>
+<li>Buffers in MP3 players; playlists (add at the end, play from the front).</li>
+<li>Operating systems handling interrupts in order of arrival.</li>
+<li>Call-centre and ticket-counter systems; BFS in graphs.</li></ul>
+<h3>Lecture slides</h3><div class="deck" data-d="queue" data-n="7" data-t="Queue (10 Jan)"></div><h3>From the textbooks</h3><div class="book"><b>Weiss, §3.7.1–3.7.3: queue model, array implementation, applications</b><ul><li>A queue is also a list: insertion at one end (the <b>rear</b> or back), deletion at the other (the <b>front</b>). Basic operations: <code>enqueue</code> and <code>dequeue</code>.</li><li>Both array and linked implementations give O(1) for every operation.</li><li>Weiss's array version keeps <code>front</code>, <code>back</code> and a count <code>currentSize</code>. Enqueue: increment currentSize and back, then store. Dequeue: take theArray[front], decrement currentSize, increment front.</li><li>Problem: after N enqueues on an array of size N, back is at the last index and the queue looks full, though dequeues may have emptied it. The fix is the circular array (next section).</li><li>Applications: printer jobs in arrival order; ticket counters; file servers giving disk access first-come first-served; calls held when all operators are busy; university waiting lists for computers.</li></ul></div><div class="quiz" data-q="5"></div>
+</div></section>
+
+<!-- ================= 6 TYPES OF QUEUE ================= -->
+<section class="mod" id="s6"><div class="wrap">
+<div class="num">Section 6 · Types of queues</div>
+<h2>Linear, circular, deque and priority queues</h2>
+<p class="lead">The four types from the slides, with the exact conditions examiners check.</p>
+
+<h3>Drawback of the linear queue</h3>
+<p>After some dequeues, the front slots are empty, but <code>REAR = MAX − 1</code> still reports overflow. Two fixes: shift elements left (slow for large queues), or use a <b>circular queue</b>.</p>
+
+<h3>Circular queue</h3>
+<p>The last position is followed by the first, so freed slots are reused. It is implemented like a linear queue; only insertion and deletion change.</p>
+<div class="box"><b>Full condition</b>front = 0 and rear = MAX − 1, or front = rear + 1. Both are captured by <code>(rear + 1) % MAX == front</code>.</div>
+<p><b>Insertion</b> (slide 6) checks three cases:</p>
+<ol><li>If front = 0 and rear = MAX − 1 (or front = rear + 1): the queue is full.</li>
+<li>If rear ≠ MAX − 1: increment rear and insert.</li>
+<li>If front ≠ 0 and rear = MAX − 1: the queue is not full, so set rear = 0 and insert there.</li></ol>
+<p><b>Deletion</b> (slide 8) checks three cases:</p>
+<ol><li>If front = −1: underflow.</li>
+<li>If front = rear: after deleting, the queue is empty, so set front = rear = −1.</li>
+<li>If front = MAX − 1: after deleting, set front = 0. Otherwise increment front.</li></ol>
+<div class="code"><pre>#define MAX 5
+int cq[MAX];
+int front = -1, rear = -1;
+
+void cenqueue(int val) {
+    if ((front == 0 &amp;&amp; rear == MAX - 1) || front == rear + 1) {
+        printf("Circular Queue Overflow\n"); return;
+    }
+    if (front == -1) front = rear = 0;        // first element
+    else if (rear == MAX - 1) rear = 0;       // wrap around
+    else rear++;
+    cq[rear] = val;
+}
+
+int cdequeue() {
+    if (front == -1) { printf("Circular Queue Underflow\n"); return -1; }
+    int val = cq[front];
+    if (front == rear) front = rear = -1;     // became empty
+    else if (front == MAX - 1) front = 0;     // wrap around
+    else front++;
+    return val;
+}
+
+void cdisplay() {
+    if (front == -1) { printf("Empty\n"); return; }
+    int i = front;
+    while (1) {
+        printf("%d ", cq[i]);
+        if (i == rear) break;
+        i = (i + 1) % MAX;
+    }
+    printf("\n");
+}</pre><button>Copy</button></div>
+<div class="ex"><b>Worked example</b>MAX = 5. Enqueue 10, 20, 30, 40, 50: front 0, rear 4, full. Dequeue twice (10, 20): front 2. Enqueue 60: rear = 4 = MAX − 1 and front ≠ 0, so rear = 0, cq[0] = 60. Enqueue 70: rear = 1. Now front 2, rear 1: front = rear + 1, so full again. Order of service: 30 40 50 60 70.</div>
+<div class="tool"><b>Circular queue simulator (MAX = 5)</b>
+<div class="row" style="margin-top:10px"><input id="qv" type="number" placeholder="7" style="width:110px" aria-label="Value to enqueue"><button id="qen">Enqueue</button><button id="qde">Dequeue</button><button id="qrs">Reset</button></div>
+<p id="qerr" class="err"></p>
+<div class="fig" style="min-height:260px"><svg id="qsvg" role="img" aria-label="Circular queue of five slots with front and rear markers"></svg></div>
+<p id="qout" class="mono" style="font-size:13px;margin:8px 0 0;white-space:pre-wrap">front = -1, rear = -1 (empty)</p></div>
+
+<h3>Deque (double-ended queue)</h3>
+<p>A list in which elements can be inserted or deleted at either end, but not in the middle. Implemented with a circular array or a circular doubly linked list; two pointers LEFT and RIGHT mark the ends, and Deque[N − 1] is followed by Deque[0].</p>
+<table class="stack"><thead><tr><th>Operation</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>push_front(x)</td><td>insert at the front</td></tr><tr><td>push_back(x)</td><td>insert at the back</td></tr><tr><td>pop_front()</td><td>remove from the front</td></tr><tr><td>pop_back()</td><td>remove from the back</td></tr><tr><td>peek_front(), peek_back()</td><td>read an end</td></tr><tr><td>size(), isEmpty()</td><td>count, empty test</td></tr></tbody></table>
+<p><b>Input-restricted deque:</b> insertion at one end only; deletion at both ends. <b>Output-restricted deque:</b> deletion at one end only; insertion at both ends.</p>
+<div class="code"><pre>#define N 5
+int dq[N]; int left = -1, right = -1;
+
+void push_front(int x) {
+    if ((left == 0 &amp;&amp; right == N - 1) || left == right + 1) { printf("Overflow\n"); return; }
+    if (left == -1) left = right = 0;
+    else left = (left == 0) ? N - 1 : left - 1;
+    dq[left] = x;
+}
+void push_back(int x) {
+    if ((left == 0 &amp;&amp; right == N - 1) || left == right + 1) { printf("Overflow\n"); return; }
+    if (left == -1) left = right = 0;
+    else right = (right + 1) % N;
+    dq[right] = x;
+}
+int pop_front() {
+    if (left == -1) { printf("Underflow\n"); return -1; }
+    int x = dq[left];
+    if (left == right) left = right = -1;
+    else left = (left + 1) % N;
+    return x;
+}
+int pop_back() {
+    if (left == -1) { printf("Underflow\n"); return -1; }
+    int x = dq[right];
+    if (left == right) left = right = -1;
+    else right = (right == 0) ? N - 1 : right - 1;
+    return x;
+}</pre><button>Copy</button></div>
+
+<h3>Priority queue</h3>
+<ul><li>Every item has a priority.</li>
+<li>An item with higher priority is dequeued before one with lower priority.</li>
+<li>Items with equal priority are served in their order of arrival (FIFO).</li></ul>
+<p>Operations: <code>insert(item, priority)</code>, <code>getHighestPriority()</code>, <code>deleteHighestPriority()</code>. Applications: CPU scheduling, Dijkstra's shortest path, Prim's minimum spanning tree, data compression, bandwidth management.</p>
+<div class="code"><pre>// sorted-array priority queue: smaller number = higher priority
+#define MAX 10
+struct Item { int data, pri; } pq[MAX];
+int n = 0;
+
+void insert(int data, int pri) {
+    if (n == MAX) { printf("Overflow\n"); return; }
+    int i = n - 1;
+    while (i &gt;= 0 &amp;&amp; pq[i].pri &gt; pri) {     // '&gt;' keeps FIFO for equal priority
+        pq[i + 1] = pq[i];
+        i--;
+    }
+    pq[i + 1].data = data; pq[i + 1].pri = pri;
+    n++;
+}
+
+int deleteHighestPriority() {
+    if (n == 0) { printf("Underflow\n"); return -1; }
+    int x = pq[0].data;
+    for (int i = 0; i &lt; n - 1; i++) pq[i] = pq[i + 1];
+    n--;
+    return x;
+}</pre><button>Copy</button></div>
+<div class="ex"><b>Worked example</b>Insert (A, 3), (B, 1), (C, 2), (D, 1), smaller number = higher priority. Sorted queue: B(1) D(1) C(2) A(3). Deletion order: B, D, C, A. B leaves before D because both have priority 1 and B came first.</div>
+<table class="stack"><thead><tr><th>Type</th><th>Insert at</th><th>Delete from</th><th>Key point</th></tr></thead><tbody>
+<tr><td>Linear</td><td>rear</td><td>front</td><td>freed front slots wasted</td></tr>
+<tr><td>Circular</td><td>rear, wraps with % MAX</td><td>front, wraps</td><td>reuses space</td></tr>
+<tr><td>Deque</td><td>both ends</td><td>both ends</td><td>input/output-restricted variants</td></tr>
+<tr><td>Priority</td><td>by priority</td><td>highest priority</td><td>FIFO among equals</td></tr>
+</tbody></table>
+<h3>Lecture slides</h3><div class="deck" data-d="qtypes" data-n="13" data-t="Types of Queues (13 Jan)"></div><h3>From the textbooks</h3><div class="book"><b>Weiss, §3.7.2: circular array, traced</b><p>Whenever front or back passes the end of the array, it wraps to index 0. Weiss traces an array of size 5:</p><table style="font-size:14px"><thead><tr><th>Operation</th><th>Array [0..4]</th><th>front</th><th>back</th></tr></thead><tbody><tr><td>initial</td><td>_ _ _ 2 4</td><td>3</td><td>4</td></tr><tr><td>enqueue(1)</td><td>1 _ _ 2 4</td><td>3</td><td>0 (wrapped)</td></tr><tr><td>enqueue(3)</td><td>1 3 _ 2 4</td><td>3</td><td>1</td></tr><tr><td>dequeue → 2</td><td>1 3 _ · 4</td><td>4</td><td>1</td></tr><tr><td>dequeue → 4</td><td>1 3 _ · ·</td><td>0 (wrapped)</td><td>1</td></tr><tr><td>dequeue → 1</td><td>· 3 _ · ·</td><td>1</td><td>1</td></tr><tr><td>dequeue → 3</td><td>empty</td><td>2</td><td>1</td></tr></tbody></table><ul><li>The wrap-around adds very little code.</li><li>Some programmers skip the count and treat <code>back = front − 1</code> as empty; then the queue is full at capacity − 1 elements, because only capacity different sizes can be told apart. Pick one style and use it everywhere.</li></ul></div><div class="book"><b>Weiss, Chapter 6 introduction and §6.1: priority queues</b><ul><li>A plain queue is not always right: an urgent print job should go first, and with several 1-page jobs and one 100-page job it is better to print the long one last.</li><li>A <b>priority queue</b> supports at least <code>insert</code> (like enqueue) and <code>deleteMin</code> (find, return and remove the minimum, like dequeue). Smaller value = higher priority.</li><li>Uses: operating-system schedulers, external sorting, and greedy algorithms such as Dijkstra and Prim. The efficient implementation, the binary heap, is in Module 4.</li></ul></div><div class="quiz" data-q="6"></div>
+</div></section>
+
+<!-- ================= 7 JOB SCHEDULING ================= -->
+<section class="mod" id="s7"><div class="wrap">
+<div class="num">Section 7 · Application of queue</div>
+<h2>Single processor job scheduling</h2>
+<p class="lead">One CPU, many jobs: the operating system keeps waiting jobs in a queue, and the type of queue decides the order.</p>
+<p>Each job has an <b>arrival time</b> and a <b>burst time</b> (CPU time it needs). Jobs that are ready wait in the <b>ready queue</b>.</p>
+<div class="formula">Turnaround time = completion − arrival &nbsp;·&nbsp; Waiting time = turnaround − burst</div>
+<table class="stack"><thead><tr><th>Policy</th><th>Queue used</th><th>Rule</th></tr></thead><tbody>
+<tr><td>FCFS (first come, first served)</td><td>simple queue</td><td>run jobs in arrival order, each to completion</td></tr>
+<tr><td>Priority (non-preemptive)</td><td>priority queue</td><td>among arrived jobs, run the highest priority next</td></tr>
+<tr><td>Round robin</td><td>circular queue</td><td>each job runs for at most a time quantum q, then goes to the rear</td></tr>
+</tbody></table>
+<div class="ex"><b>Worked example: FCFS</b>
+Jobs (arrival, burst): P1 (0, 5), P2 (1, 3), P3 (2, 8), P4 (3, 6).<br>
+Gantt: P1 0–5 · P2 5–8 · P3 8–16 · P4 16–22.<br>
+Waiting: P1 0, P2 4, P3 6, P4 13 → average 23 / 4 = 5.75. Turnaround: 5, 7, 14, 19 → average 11.25.</div>
+<div class="ex"><b>Worked example: priority (all arrive at 0, smaller number = higher priority)</b>
+P1 (burst 10, pri 3), P2 (1, 1), P3 (2, 4), P4 (1, 5), P5 (5, 2).<br>
+Order P2 0–1 · P5 1–6 · P1 6–16 · P3 16–18 · P4 18–19. Waiting: P1 6, P2 0, P3 16, P4 18, P5 1 → average 41 / 5 = 8.2.</div>
+<div class="ex"><b>Worked example: round robin, q = 4 (all arrive at 0)</b>
+P1 24, P2 3, P3 3. P1 0–4 · P2 4–7 · P3 7–10 · P1 10–30. Waiting: P1 6, P2 4, P3 7 → average 17 / 3 = 5.67.</div>
+<div class="tool"><b>Scheduling calculator</b>
+<p style="font-size:14px;color:var(--mut);margin:6px 0 10px">One job per line: name arrival burst priority (priority used only by the priority policy; smaller number = higher priority).</p>
+<textarea id="jobs" rows="5" style="width:100%;font:15px 'Geist Mono',monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)" aria-label="Jobs">P1 0 5 2
+P2 1 3 1
+P3 2 8 4
+P4 3 6 3</textarea>
+<div class="row" style="margin-top:8px"><select id="pol" aria-label="Policy"><option value="f">FCFS</option><option value="p">Priority</option><option value="r">Round robin</option></select><label for="qq">q</label><input id="qq" type="number" value="4" min="1" style="width:80px"><button id="srun">Schedule</button></div>
+<p id="jerr" class="err"></p>
+<div id="gantt" style="display:flex;margin:6px 0 4px;overflow-x:auto"></div>
+<div class="scroll"><table id="jtab" style="font-size:14px;min-width:380px"></table></div></div>
+<h3>From the textbooks</h3><div class="book"><b>Weiss, Chapter 6 introduction: scheduling with queues</b><ul><li>In a multi-user system the scheduler must choose which process runs next. One method uses a plain queue: take the first job, run it until it finishes or its time limit expires, and if it is not finished put it at the end of the queue. This is <b>round robin</b>.</li><li>Weakness: short jobs wait a long time behind long ones. Short jobs should finish fast, and some long jobs are important, so they need precedence. That calls for a <b>priority queue</b>.</li></ul></div><p class="src">The lecture slides have no separate deck on job scheduling; it appears under queue and priority queue applications.</p><div class="quiz" data-q="7"></div>
+</div></section>
+
+<!-- ================= 8 EXAM BANK ================= -->
+<section class="mod" id="s8"><div class="wrap">
+<div class="num">Section 8 · Exam bank</div>
+<h2>Questions with model answers</h2>
+<p class="lead">Try each question first, then open the answer. The lab experiments for this module come after.</p>
+<style>details{border-bottom:1px solid var(--line);padding:12px 0}summary{cursor:pointer;font-weight:600;min-height:28px}details div{margin-top:10px;white-space:pre-line}</style>
+<h3>Short answers (2–3 marks)</h3><div id="bank2"></div>
+<h3>Long answers (8–10 marks)</h3><div id="bank10"></div>
+<h3>Lab experiments for Module 1 (syllabus)</h3>
+<ol><li>Stack: push and pop (section 2)</li><li>Balancing symbols (section 3)</li><li>Infix to postfix conversion and evaluation (section 3)</li><li>Infix to prefix conversion and evaluation (section 3)</li><li>Towers of Hanoi using recursion (section 4)</li><li>Enqueue and dequeue (section 5)</li><li>Circular queue operations (section 6)</li></ol>
+<p class="src">Content follows the BAITE102 syllabus and the slides from 6–13 January (introduction, stacks, expression evaluation, Towers of Hanoi, queues, types of queues). Questions are modelled on these, not copied from a past paper.</p>
+</div></section>
+</main>
+
+<style>
+.quiz{margin-top:30px;border:1px solid var(--ink);border-radius:12px;padding:18px}
+.quiz h4{margin:0 0 4px;font-size:17px}
+.qn{color:var(--mut);font-size:13px;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;border-color:var(--line)}
+.opt.right{border-color:var(--ok);color:var(--ok)}.opt.wrong{border-color:var(--bad);color:var(--bad)}
+.why{font-size:14.5px;color:var(--mut);margin:8px 0 0}
+.qnav{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+</style>
+<style>
+.book{border-left:3px solid var(--ink);border-radius:0;padding:4px 0 4px 16px;margin:16px 0}
+.book>b{display:block;margin-bottom:6px}
+.deck{margin:12px 0 20px}
+.deck .dt{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:15px}
+.deck .strip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--pan)}
+.deck figure{flex:0 0 100%;scroll-snap-align:center;margin:0;min-width:0}
+.deck img{width:100%;height:auto;display:block;border-radius:6px;background:#fff;aspect-ratio:4/3;object-fit:contain}
+.deck figcaption{font-size:13px;color:var(--mut);text-align:center;margin-top:4px}
+.deck .nav{display:flex;gap:6px}.deck .nav button{min-height:36px;padding:4px 12px}
+</style>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const Q={
+1:[["Data structure is best defined as…",["a single variable","a way of storing and organising data so it can be used efficiently","a programming language","an algorithm"],1,"It is the logical model of a particular organisation of data."],
+["Which is a primitive data structure?",["stack","pointer","queue","tree"],1,"Primitive structures are directly operated on by machine instructions."],
+["Non-linear data structures show…",["a sequence","a hierarchical (parent-child) relationship","only homogeneous data","LIFO order"],1,"Trees and graphs."],
+["Algorithm = ?",["Input + Output","Input + Process + Output","Process only","Data + Program"],1,"From the slides."],
+["do { print; counter++ } while (counter < 5), counter starts at 10. Prints?",["0 times","1 time","5 times","forever"],1,"A post-condition loop runs at least once."],
+["for counter ← 0; counter < 5; counter ← counter + 2 prints how many times?",["2","3","5","6"],1,"counter = 0, 2, 4."]],
+2:[["Stack follows…",["FIFO","LIFO","random order","priority order"],1,"Last in, first out."],
+["Overflow test in push:",["top == MAXSIZE","top == MAXSIZE − 1","top == −1","top == 0"],1,"Indexes run 0 to MAXSIZE − 1."],
+["After create(), top =",["0","−1","MAXSIZE","NULL"],1,"−1 means empty."],
+["Which returns the top without removing it?",["pop","push","peek","status"],2,"Peek reads only."],
+["MAX 5: push 1,2,3,4,5,6 prints…",["nothing","overflow once","underflow","overflow twice"],1,"The sixth push overflows."]],
+3:[["Postfix of A*(B+C)−D/E",["ABC+*DE/−","AB*C+DE/−","ABC*+DE−/","A*BC+DE/−"],0,"Slides example 01."],
+["Postfix of (a+b−c)*d−(e+f)",["ab+c−d*ef+−","abc−+d*ef+−","ab+c−*def+−","ab+c−d*−ef+"],0,"+ is popped when − arrives inside the bracket."],
+["Prefix of (A+B^C)*D+E^5",["+*+A^BCD^E5","*+A^BCD+^E5","+*A+^BCD^E5","++A*^BCD^E5"],0,"Reverse, swap brackets, postfix, reverse."],
+["Value of 6 3 6 + 5 * 9 / −",["1","5","−1","9"],0,"6 − (3+6)×5/9 = 6 − 5 = 1."],
+["Value of 7 4 −3 * 1 5 + / *",["14","−14","−2","7"],1,"4×−3 = −12; 1+5 = 6; −12/6 = −2; 7×−2 = −14."],
+["In postfix evaluation the FIRST pop gives…",["left operand","right operand","operator","result"],1,"For 8 2 − we compute 8 − 2."],
+["((A+B) violates which condition?",["equal number of ( and )","every ) preceded by a matching (","both","neither"],0,"Two ( but one )."]],
+4:[["Each recursive call stores its parameters, locals and return address in…",["a queue","an activation record on the stack","a file","the heap only"],1,"Pushed on call, popped on return."],
+["Moves for Towers of Hanoi with 5 discs",["25","31","32","15"],1,"2⁵ − 1 = 31."],
+["First move for n = 3 from A to C using B",["A→B","A→C","B→C","C→A"],1,"n odd: disc 1 goes straight to the destination first."],
+["A recursive function without a base case leads to…",["underflow","stack overflow","faster code","a queue"],1,"Calls never stop, so the stack fills."],
+["TOH recurrence",["M(n) = M(n−1) + 1","M(n) = 2M(n−1) + 1","M(n) = 2M(n/2)","M(n) = n²"],1,"Two subproblems of n − 1 plus one move."]],
+5:[["Queue follows…",["LIFO","FIFO","priority","random"],1,"First in, first out."],
+["Insertion happens at…",["front","rear","middle","both ends"],1,"Deletion at the front."],
+["FRONT = 0, REAR = 5; enqueue 45. New REAR?",["5","6","0","4"],1,"Rear is incremented, then the value stored."],
+["Underflow condition of a linear queue",["REAR = MAX − 1","FRONT = −1 or FRONT > REAR","FRONT = 0","REAR = 0"],1,"No elements left."]],
+6:[["Main drawback of a linear queue",["slow enqueue","front slots can't be reused","LIFO","needs pointers"],1,"REAR = MAX − 1 still holds."],
+["Circular queue is full when…",["front = rear","front = 0 and rear = MAX − 1, or front = rear + 1","rear = MAX − 1","front = −1"],1,"Equivalent to (rear + 1) % MAX == front."],
+["MAX 5, front 2, rear 4: insert. New rear?",["5","0","3","−1"],1,"rear = MAX − 1 and front ≠ 0, so rear = 0."],
+["Deque allowing insertion at one end only",["output-restricted","input-restricted","circular","priority"],1,"Input is restricted."],
+["Equal priorities in a priority queue are served…",["randomly","LIFO","in arrival order","by size"],2,"FIFO among equals."]],
+7:[["FCFS uses which queue?",["priority","simple (FIFO)","circular","deque"],1,"Arrival order."],
+["Round robin uses a…",["stack","circular queue","priority queue","tree"],1,"Jobs return to the rear after each quantum."],
+["Waiting time =",["completion − arrival","turnaround − burst","burst − arrival","arrival + burst"],1,"Turnaround = completion − arrival."],
+["FCFS: P1(0,4), P2(1,3). Waiting time of P2?",["0","3","4","1"],1,"P2 starts at 4, arrived at 1."]]};
+let done={};try{done=JSON.parse(localStorage.getItem('dsaM1v3')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('dsaM1v3',JSON.stringify(done))}catch(e){}};
+const prog=()=>{const n=Object.keys(done).length;$('prog').textContent=n+' of 7 quizzes passed';$('meter').style.width=(n/7*100)+'%';document.querySelectorAll('#rail a').forEach(a=>{const m=a.getAttribute('href').match(/\d+/);a.classList.toggle('done',!!(m&&done[m[0]]))})};
+document.querySelectorAll('.quiz').forEach(box=>{const id=box.dataset.q,qs=Q[id];let i=0,score=0,ans=false;const need=Math.ceil(qs.length*0.75);
+const render=()=>{if(i>=qs.length){const pass=score>=need;if(pass){done[id]=1;save();prog()}box.innerHTML='<h4>Result: '+score+' / '+qs.length+'</h4><p class="why">'+(pass?'Passed. Move on.':'Aim for '+need+'. Reread the section and try again.')+'</p><div class="qnav"><button data-a="r">Try again</button></div>';box.querySelector('[data-a=r]').onclick=()=>{i=0;score=0;render()};return}
+const q=qs[i];ans=false;box.innerHTML='<h4>Check yourself</h4><div class="qn">Question '+(i+1)+' of '+qs.length+'</div><p>'+esc(q[0])+'</p>'+q[1].map((o,k)=>'<button class="opt" data-k="'+k+'">'+esc(o)+'</button>').join('')+'<p class="why"></p><div class="qnav"><span></span><button data-a="n">Next</button></div>';
+box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(ans)return;ans=true;const k=+b.dataset.k;if(k===q[2])score++;box.querySelectorAll('.opt').forEach(x=>{const kk=+x.dataset.k;if(kk===q[2])x.classList.add('right');else if(kk===k)x.classList.add('wrong')});box.querySelector('.why').textContent=(k===q[2]?'Correct. ':'Not quite. ')+q[3]});
+box.querySelector('[data-a=n]').onclick=()=>{if(!ans){box.querySelector('.why').textContent='Pick an answer first.';return}i++;render()}};render()});
+prog();
+document.querySelectorAll('.code button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1500)});
+
+const box=(x,y,w,t,f)=>'<rect x="'+(x-w/2)+'" y="'+(y-16)+'" width="'+w+'" height="32" rx="6" fill="'+(f?'currentColor':'var(--bg)')+'" stroke="currentColor"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-size="13.5" font-family="Geist,sans-serif" fill="'+(f?'var(--bg)':'currentColor')+'">'+t+'</text>';
+const ln=(a,b,c,d)=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="currentColor"/>';
+const N=[["Data structures",390,22,1],["Primitive",170,92],["Non-primitive",580,92],["int · float · char · string · pointer",170,162],["Linear",470,162],["Non-linear",690,162],["Stack · Queue · Linked list",470,232],["Tree · Graph",690,232]];
+const E=[[0,1],[0,2],[1,3],[2,4],[2,5],[4,6],[5,7]];
+$('cls').innerHTML=E.map(([a,b])=>ln(N[a][1],N[a][2]+16,N[b][1],N[b][2]-16)).join('')+N.map(([t,x,y,f])=>box(x,y,Math.min(t.length*7.6+26,290),t,f)).join('');
+
+let h='';['A','B','C','D','E'].forEach((L,k)=>{const x=20+k*120;for(let j=0;j<=k;j++){const y=140-j*26;h+='<rect x="'+x+'" y="'+y+'" width="70" height="24" fill="'+(j===k?'currentColor':'var(--bg)')+'" stroke="currentColor"/><text x="'+(x+35)+'" y="'+(y+17)+'" text-anchor="middle" font-family="Geist Mono" font-size="13" fill="'+(j===k?'var(--bg)':'currentColor')+'">'+'ABCDE'[j]+'</text>'}h+='<text x="'+(x+35)+'" y="'+(130-k*26)+'" text-anchor="middle" font-family="Geist" font-size="11" fill="var(--acc)">top</text><text x="'+(x+35)+'" y="'+168+'" text-anchor="middle" font-family="Geist" font-size="11" fill="var(--mut)">push '+L+'</text>'});
+$('pushseq').innerHTML=h;
+
+const SM=5;let st=[],tp=-1;
+const sdraw=()=>{$('scol').innerHTML=Array.from({length:SM},(_,i)=>'<div class="cell'+(i===tp?' hot':(i<=tp?'':' empty'))+'" style="text-align:left;padding:6px 10px;display:flex;justify-content:space-between"><span>'+(i<=tp?st[i]:'')+'</span><small style="display:inline">['+i+']'+(i===tp?' top':'')+'</small></div>').join('');$('stop').textContent=tp;$('ssz').textContent=tp+1};
+$('sv').oninput=()=>$('serr').textContent='';
+$('spu').onclick=()=>{const r=$('sv').value.trim();if(r===''||isNaN(+r)){$('serr').textContent='Enter a number first';return}const v=Math.round(+r);if(tp===SM-1){$('sout').textContent='top == MAXSIZE - 1 → Stack overflow, '+v+' not pushed';return}tp++;st[tp]=v;$('sout').textContent='top++;  st['+tp+'] = '+v+';';$('sv').value='';sdraw()};
+$('spo').onclick=()=>{if(tp===-1){$('sout').textContent='top == -1 → Stack underflow';return}const v=st[tp--];$('sout').textContent='return st[top--];  // '+v+', top is now '+tp;sdraw()};
+$('spe').onclick=()=>{$('sout').textContent=tp===-1?'Stack is empty':'return st['+tp+'];  // '+st[tp]+', top unchanged'};
+$('srs').onclick=()=>{st=[];tp=-1;$('sout').textContent='create(): top = -1';sdraw()};sdraw();
+
+const prec=c=>c==='^'?3:'*/%'.includes(c)?2:'+-'.includes(c)?1:0;
+const conv=(s,forPre)=>{let k=[],o='',steps=[];for(const c of s){if(/[A-Za-z0-9]/.test(c)){o+=c;steps.push([c,k.join(' '),o,'operand → output'])}else if(c==='('){k.push(c);steps.push([c,k.join(' '),o,'push ('])}else if(c===')'){let p='';while(k.length&&k[k.length-1]!=='('){const t=k.pop();o+=t;p+=t}if(!k.length)return{err:'Unmatched )'};k.pop();steps.push([c,k.join(' '),o,'pop '+(p||'nothing')+' to (, discard ('])}else{let p='';while(k.length&&k[k.length-1]!=='('&&(prec(k[k.length-1])>prec(c)||(prec(k[k.length-1])===prec(c)&&(forPre?c==='^':c!=='^')))){const t=k.pop();o+=t;p+=t}k.push(c);steps.push([c,k.join(' '),o,(p?'pop '+p+', ':'')+'push '+c])}}if(k.includes('('))return{err:'Unmatched ('};let p='';while(k.length){const t=k.pop();o+=t;p+=t}steps.push(['end','',o,p?'pop rest: '+p:'done']);return{o,steps}};
+let steps=[],si=0;
+const build=()=>{const s=$('inf').value.replace(/\s+/g,'');steps=[];si=0;$('ierr').textContent='';$('ipre').textContent='';if(!s||!/^[A-Za-z0-9+\-*/%^()]+$/.test(s)){$('ierr').textContent='Use letters, digits, + - * / % ^ and brackets';return false}const r=conv(s,false);if(r.err){$('ierr').textContent=r.err;return false}steps=r.steps;const rev=s.split('').reverse().map(c=>c==='('?')':c===')'?'(':c).join('');const r2=conv(rev,true);$('ipre').textContent='Postfix: '+r.o+'\nPrefix: reverse → '+rev+' → postfix '+r2.o+' → reverse → '+r2.o.split('').reverse().join('');$('ipre').style.whiteSpace='pre-wrap';$('ipre').style.display='none';return true};
+const tb=document.querySelector('#itab tbody');
+const row=s=>{const tr=document.createElement('tr');s.forEach((v,k)=>{const td=document.createElement('td');td.textContent=v===''&&k===1?'empty':v;if(k===2)td.className='mono';tr.appendChild(td)});tb.appendChild(tr)};
+$('ist').onclick=()=>{if(!steps.length){tb.innerHTML='';if(!build())return}if(si<steps.length)row(steps[si++]);if(si===steps.length)$('ipre').style.display='block'};
+$('iall').onclick=()=>{tb.innerHTML='';if(!build())return;steps.forEach(row);si=steps.length;$('ipre').style.display='block'};
+$('irs').onclick=()=>{tb.innerHTML='';steps=[];si=0;$('ierr').textContent='';$('ipre').textContent=''};
+$('inf').oninput=()=>{steps=[];si=0;tb.innerHTML='';$('ierr').textContent='';$('ipre').textContent=''};
+
+$('pev').onclick=()=>{const ptb=document.querySelector('#ptab tbody');ptb.innerHTML='';$('perr').textContent='';const toks=$('pfx').value.trim().split(/\s+/).filter(Boolean);if(!toks.length){$('perr').textContent='Enter a postfix expression';return}let s=[];for(const t of toks){let act;if(/^-?\d+(\.\d+)?$/.test(t)){s.push(+t);act='push '+t}else if(['+','-','*','/','^','%'].includes(t)){if(s.length<2){$('perr').textContent='Not enough operands for '+t;return}const b=s.pop(),a=s.pop();let r=t==='+'?a+b:t==='-'?a-b:t==='*'?a*b:t==='/'?a/b:t==='%'?a%b:Math.pow(a,b);r=Math.round(r*1000)/1000;s.push(r);act='pop '+b+', pop '+a+'; '+a+' '+t+' '+b+' = '+r}else{$('perr').textContent='Unknown token '+t;return}const tr=document.createElement('tr');[t,act,s.join(' ')].forEach((v,k)=>{const td=document.createElement('td');td.textContent=v;if(k===2)td.className='mono';tr.appendChild(td)});ptb.appendChild(tr)}if(s.length!==1)$('perr').textContent='Malformed: '+s.length+' values left';else{const tr=document.createElement('tr');tr.innerHTML='<td colspan="3"><b>Answer: '+esc(s[0])+'</b></td>';ptb.appendChild(tr)}};
+
+let hn=3,pegs,hm,hi;const hsvg=$('hsvg');
+const hgen=(n,a,c,b,out)=>{if(n===0)return;hgen(n-1,a,b,c,out);out.push([n,a,c]);hgen(n-1,b,c,a,out)};
+const hreset=()=>{hn=+$('hn').value;pegs={A:[],B:[],C:[]};for(let d=hn;d>=1;d--)pegs.A.push(d);hm=[];hgen(hn,'A','C','B',hm);hi=0;$('hout').textContent='0 of '+hm.length+' moves (2^'+hn+' − 1)';hdraw()};
+const hdraw=()=>{const W=hsvg.clientWidth||400,H=hsvg.clientHeight||190;const px=['A','B','C'].map((p,k)=>W*(k*2+1)/6);let s='<line x1="10" y1="'+(H-24)+'" x2="'+(W-10)+'" y2="'+(H-24)+'" stroke="var(--ink)"/>';['A','B','C'].forEach((p,k)=>{s+='<line x1="'+px[k]+'" y1="20" x2="'+px[k]+'" y2="'+(H-24)+'" stroke="var(--line)" stroke-width="4"/><text x="'+px[k]+'" y="'+(H-6)+'" text-anchor="middle" font-family="Geist" font-size="13" fill="var(--ink)">'+p+'</text>';pegs[p].forEach((d,j)=>{const w=Math.min(W/3-16,30+d*22),y=H-24-(j+1)*22;s+='<rect x="'+(px[k]-w/2)+'" y="'+y+'" width="'+w+'" height="20" rx="4" fill="'+(d===1?'var(--acc)':'var(--ink)')+'"/><text x="'+px[k]+'" y="'+(y+14)+'" text-anchor="middle" font-family="Geist Mono" font-size="11" fill="var(--bg)">'+d+'</text>'})});hsvg.innerHTML=s};
+const hdo=()=>{if(hi>=hm.length)return false;const [d,a,c]=hm[hi++];pegs[c].push(pegs[a].pop());return 'Move '+hi+': disc '+d+' from '+a+' to '+c};
+$('hstep').onclick=()=>{const m=hdo();$('hout').textContent=m?m+'   ('+hi+' of '+hm.length+')':'Done: '+hm.length+' moves';hdraw()};
+$('hall').onclick=()=>{while(hdo());$('hout').textContent='Done: '+hm.length+' moves = 2^'+hn+' − 1';hdraw()};
+$('hrs').onclick=hreset;$('hn').onchange=hreset;
+const hro=new ResizeObserver(hdraw);hro.observe(hsvg);hreset();
+
+const QM=5;let cq=Array(QM).fill(''),fr=-1,rr=-1;const qsvg=$('qsvg');
+const qdraw=()=>{const W=qsvg.clientWidth||400,H=qsvg.clientHeight||260,cx=W/2,cy=H/2,R=Math.min(W,H)/2-44;let s='';for(let i=0;i<QM;i++){const a=-Math.PI/2+i*2*Math.PI/QM,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);const used=fr!==-1&&((fr<=rr&&i>=fr&&i<=rr)||(fr>rr&&(i>=fr||i<=rr)));s+='<circle cx="'+x+'" cy="'+y+'" r="26" fill="'+(used?'var(--ink)':'var(--bg)')+'" stroke="var(--ink)"/><text x="'+x+'" y="'+(y+5)+'" text-anchor="middle" font-family="Geist Mono" font-size="14" fill="'+(used?'var(--bg)':'var(--mut)')+'">'+(used?cq[i]:'')+'</text>';const lx=cx+(R+40)*Math.cos(a),ly=cy+(R+40)*Math.sin(a);let lab='['+i+']';if(i===fr)lab+=' F';if(i===rr)lab+=' R';s+='<text x="'+lx+'" y="'+(ly+4)+'" text-anchor="middle" font-size="12" font-family="Geist Mono" fill="'+(i===fr||i===rr?'var(--acc)':'var(--mut)')+'">'+lab+'</text>'}qsvg.innerHTML=s};
+const qro=new ResizeObserver(qdraw);qro.observe(qsvg);
+const qst=m=>{$('qout').textContent=m+'\nfront = '+fr+', rear = '+rr+(fr===-1?' (empty)':(((fr===0&&rr===QM-1)||fr===rr+1)?' (full)':''))};
+$('qv').oninput=()=>$('qerr').textContent='';
+$('qen').onclick=()=>{const r=$('qv').value.trim();if(r===''||isNaN(+r)){$('qerr').textContent='Enter a number first';return}const v=Math.round(+r);if((fr===0&&rr===QM-1)||fr===rr+1){qst('front = 0 and rear = MAX − 1, or front = rear + 1 → Overflow');return}let m;if(fr===-1){fr=rr=0;m='empty: front = rear = 0'}else if(rr===QM-1){rr=0;m='rear = MAX − 1 and front ≠ 0 → rear = 0'}else{rr++;m='rear = '+rr}cq[rr]=v;qst(m+';  cq['+rr+'] = '+v);$('qv').value='';qdraw()};
+$('qde').onclick=()=>{if(fr===-1){qst('front = −1 → Underflow');return}const v=cq[fr];let m;if(fr===rr){fr=rr=-1;m='front = rear → reset to −1'}else if(fr===QM-1){fr=0;m='front = MAX − 1 → front = 0'}else{fr++;m='front = '+fr}qst('deleted '+v+'; '+m);qdraw()};
+$('qrs').onclick=()=>{cq=Array(QM).fill('');fr=rr=-1;qst('reset');qdraw()};
+
+$('srun').onclick=()=>{$('jerr').textContent='';$('gantt').innerHTML='';$('jtab').innerHTML='';const lines=$('jobs').value.trim().split('\n').map(l=>l.trim()).filter(Boolean);if(!lines.length){$('jerr').textContent='Enter at least one job';return}const J=[];for(const l of lines){const p=l.split(/\s+/);if(p.length<3||isNaN(+p[1])||isNaN(+p[2])||+p[2]<=0){$('jerr').textContent='Check line: '+l;return}J.push({n:p[0],a:+p[1],b:+p[2],p:p[3]!==undefined&&!isNaN(+p[3])?+p[3]:0,rem:+p[2],i:J.length})}
+const pol=$('pol').value,q=Math.max(1,Math.round(+$('qq').value||1));let t=0,seg=[],fin={};
+if(pol==='f'){[...J].sort((x,y)=>x.a-y.a||x.i-y.i).forEach(j=>{if(t<j.a){seg.push(['idle',t,j.a]);t=j.a}seg.push([j.n,t,t+j.b]);t+=j.b;fin[j.n]=t})}
+else if(pol==='p'){let left=[...J];while(left.length){let ready=left.filter(j=>j.a<=t);if(!ready.length){const nx=Math.min(...left.map(j=>j.a));seg.push(['idle',t,nx]);t=nx;continue}ready.sort((x,y)=>x.p-y.p||x.a-y.a||x.i-y.i);const j=ready[0];seg.push([j.n,t,t+j.b]);t+=j.b;fin[j.n]=t;left=left.filter(x=>x!==j)}}
+else{const arr=[...J].sort((x,y)=>x.a-y.a||x.i-y.i);let rq=[],k=0;const admit=()=>{while(k<arr.length&&arr[k].a<=t)rq.push(arr[k++])};admit();while(rq.length||k<arr.length){if(!rq.length){seg.push(['idle',t,arr[k].a]);t=arr[k].a;admit();continue}const j=rq.shift(),run=Math.min(q,j.rem);seg.push([j.n,t,t+run]);t+=run;j.rem-=run;admit();if(j.rem>0)rq.push(j);else fin[j.n]=t}J.forEach(j=>j.rem=j.b)}
+const total=seg.length?seg[seg.length-1][2]:1;const m=[];seg.forEach(s=>{if(m.length&&m[m.length-1][0]===s[0]&&m[m.length-1][2]===s[1])m[m.length-1][2]=s[2];else m.push([...s])});
+$('gantt').innerHTML=m.map(([n,a,b])=>'<div style="flex:'+(b-a)+' 0 34px;border:1px solid var(--ink);margin-left:-1px;text-align:center;padding:6px 2px;font:13px Geist Mono,monospace;'+(n==='idle'?'color:var(--mut);border-style:dashed':'')+'">'+esc(n)+'<div style="font-size:11px;color:var(--mut)">'+a+'–'+b+'</div></div>').join('');
+let tw=0,tt=0;const rows=J.map(j=>{const ta=fin[j.n]-j.a,w=ta-j.b;tw+=w;tt+=ta;return '<tr><td>'+esc(j.n)+'</td><td>'+j.a+'</td><td>'+j.b+'</td>'+(pol==='p'?'<td>'+j.p+'</td>':'')+'<td>'+fin[j.n]+'</td><td>'+ta+'</td><td>'+w+'</td></tr>'}).join('');
+$('jtab').innerHTML='<thead><tr><th>Job</th><th>Arrival</th><th>Burst</th>'+(pol==='p'?'<th>Priority</th>':'')+'<th>Completion</th><th>Turnaround</th><th>Waiting</th></tr></thead><tbody>'+rows+'<tr><td colspan="'+(pol==='p'?5:4)+'"><b>Average</b></td><td><b>'+(tt/J.length).toFixed(2)+'</b></td><td><b>'+(tw/J.length).toFixed(2)+'</b></td></tr></tbody>'};
+$('srun').click();
+
+const S2=[["Define data structure. Why do we need data structures?","A data structure is a particular way of storing and organising data in a computer so it can be used efficiently and effectively; the logical model of an organisation of data.\nNeed: gives levels of organisation; tells how data is stored and accessed; provides operations on groups of data (add, find highest priority); manages huge data efficiently; enables fast searching and sorting."],
+["Differentiate primitive and non-primitive data structures.","Primitive: basic, directly operated upon by machine instructions; int, float, char, string, pointer.\nNon-primitive: derived from primitive, not directly operated on by machine instructions; homogeneous or heterogeneous groups; linear (stack, queue, linked list) and non-linear (tree, graph)."],
+["What makes a good algorithm?","Correct; finite in time and size; terminates; unambiguous (next step always clear); efficient in time and space. Also: input, output, definiteness, finiteness, effectiveness."],
+["Write pseudocode to compute gross pay with time-and-a-half after 40 hours.","if hours ≤ 40 then pay ← rate × hours\nelse pay ← rate × 40 + 1.5 × rate × (hours − 40)\nprint pay"],
+["State the overflow and underflow conditions of an array stack.","Overflow: push when top = MAX − 1. Underflow: pop when top = −1."],
+["Convert A + B * (C − D) / E to postfix and prefix.","Postfix: ABCD−*E/+\nPrefix: +A/*B−CDE"],
+["Evaluate 6 2 3 + − 3 8 2 / + *.","2+3 = 5; 6−5 = 1; 8/2 = 4; 3+4 = 7; 1×7 = 7. Answer 7."],
+["What is the role of the stack in recursion?","Each call pushes an activation record (parameters, local variables, return address) onto the system stack; on return it is popped and control goes back to the saved address. The deepest call finishes first (LIFO)."],
+["How many moves for Towers of Hanoi with n discs? Give n = 4.","2ⁿ − 1; for n = 4, 15 moves."],
+["Give the full and empty conditions of a circular queue.","Full: (front = 0 and rear = MAX − 1) or front = rear + 1, i.e. (rear + 1) % MAX = front. Empty: front = −1."],
+["Differentiate input-restricted and output-restricted deque.","Input-restricted: insert at one end only, delete at both. Output-restricted: delete at one end only, insert at both."],
+["List four applications each of stack and queue.","Stack: expression evaluation, infix-to-postfix conversion, parenthesis matching, function calls/recursion, reversing strings, Towers of Hanoi.\nQueue: printer/CPU/disk waiting lists, IO buffers and pipes, playlists, interrupt handling, job scheduling."]];
+const S10=[["Write algorithms and C functions for push, pop and peek on an array stack. Trace for MAX = 3: push 1, push 2, push 3, push 4, pop, pop, pop, pop.","Algorithms PUSH (check TOP = MAX − 1, TOP ← TOP + 1, STACK[TOP] ← VAL) and POP (check TOP = −1, VAL ← STACK[TOP], TOP ← TOP − 1), plus peek.\nC functions as in section 2.\nTrace: 1, 2, 3 pushed (top 0, 1, 2); push 4 → overflow; pops return 3, 2, 1 (top 1, 0, −1); fourth pop → underflow."],
+["Explain the algorithm to convert infix to postfix using a stack. Convert ((A + B) * (C − E)) / (F + G), showing the stack at every step.","Give the six rules (operand → output; ( push; operator pops higher or equal priority, then pushed; ) pops to (; end pops all).\nTable trace ending in AB+CE−*FG+/."],
+["Convert (A + B ^ C) * D + E ^ 5 to prefix, showing each step.","Reverse: 5^E+D*)C^B+A(. Swap brackets: 5^E+D*(C^B+A). Postfix with the stack table: 5E^DCB^A+*+. Reverse: +*+A^BCD^E5."],
+["Explain the role of the stack in recursion. Write a recursive C program for Towers of Hanoi and trace it for n = 3.","Activation records pushed and popped; base case.\nTOH algorithm and C code (section 4).\nn = 3 moves: A→C, A→B, C→B, A→C, B→A, B→C, A→C. Total 2³ − 1 = 7; recursion depth 3."],
+["What is the drawback of a linear queue? Explain the circular queue with insertion and deletion algorithms and a trace.","Drawback: REAR = MAX − 1 causes overflow though front slots are free.\nCircular queue: last slot followed by the first; full when front = 0 and rear = MAX − 1 or front = rear + 1.\nInsertion: the three cases. Deletion: the three cases.\nTrace with MAX = 5 as in section 6."],
+["Explain priority queues and deques with their operations and applications.","Priority queue: properties (priority per item, higher first, FIFO among equals), operations insert / getHighestPriority / deleteHighestPriority, array implementation, applications (CPU scheduling, Dijkstra, Prim).\nDeque: insertion and deletion at both ends, LEFT/RIGHT pointers, push_front, push_back, pop_front, pop_back, peek, input- and output-restricted variants."],
+["Explain single processor job scheduling using queues. For jobs P1 (0, 5), P2 (1, 3), P3 (2, 8), P4 (3, 6), find the average waiting time under FCFS.","Ready queue; FCFS uses a simple queue, priority scheduling a priority queue, round robin a circular queue. Formulas for turnaround and waiting.\nGantt P1 0–5, P2 5–8, P3 8–16, P4 16–22. Waiting 0, 4, 6, 13; average 5.75. Turnaround average 11.25."]];
+
+document.querySelectorAll('.deck').forEach(d=>{const p=d.dataset.d,n=+d.dataset.n;let a=1,b=n;if(d.dataset.s){[a,b]=d.dataset.s.split('-').map(Number)}const pad=i=>String(i).padStart(2,'0');let f='';for(let i=a;i<=b;i++)f+='<figure><img loading="lazy" src="slides/'+p+'-'+pad(i)+'.jpg" alt="'+esc(d.dataset.t)+', slide '+i+'"><figcaption>Slide '+i+' of '+n+'</figcaption></figure>';
+d.innerHTML='<div class="dt"><span><b>'+esc(d.dataset.t)+'</b></span><span class="nav"><button aria-label="Previous slide">←</button><button aria-label="Next slide">→</button></span></div><div class="strip" tabindex="0">'+f+'</div>';const st=d.querySelector('.strip'),bt=d.querySelectorAll('.nav button');const go=k=>st.scrollBy({left:k*st.clientWidth,behavior:'smooth'});bt[0].onclick=()=>go(-1);bt[1].onclick=()=>go(1);st.onkeydown=e=>{if(e.key==='ArrowRight'){go(1);e.preventDefault()}if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}}});
+const mk=(arr,el)=>{$(el).innerHTML=arr.map(([q,a],i)=>'<details><summary>'+(i+1)+'. '+esc(q)+'</summary><div>'+esc(a)+'</div></details>').join('')};
+mk(S2,'bank2');mk(S10,'bank10');
+}
+</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+</body>
+</html>

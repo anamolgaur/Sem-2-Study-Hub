@@ -1,0 +1,448 @@
+/* ==========================================================================
+   Sem 2 study hub: shared stylesheet (v5, Vault's UI language)
+   --------------------------------------------------------------------------
+   Every course page and the hub load this one file. The class names are the
+   same as before, so the lesson files did not change; only the look did.
+
+   This version copies the look of Vault (anamol's notes app) so the two feel
+   like one family:
+   - Vault's four themes (maroon, AMOLED, white, cream) with its exact colours
+   - Vault's fonts: Sora headings, DM Sans text, Geist Mono for counts and code
+   - borders instead of shadows, a darker "spine" sidebar on the left,
+     underlined tabs, 8px rounded buttons, cream primary buttons
+   - Vault's tag colours as the subject colours (shown as small dots)
+
+   Fonts are self-hosted in shared/fonts (SIL Open Font License) and KaTeX in
+   shared/katex, so the site makes no request to any other server.
+   ========================================================================== */
+
+/* ---------- 1. Fonts (variable: one file per script covers every weight) -- */
+@font-face{font-family:'DM Sans';font-style:italic;font-weight:100 1000;font-display:swap;src:url(fonts/dm-sans-italic-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'DM Sans';font-style:italic;font-weight:100 1000;font-display:swap;src:url(fonts/dm-sans-italic-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:100 1000;font-display:swap;src:url(fonts/dm-sans-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:100 1000;font-display:swap;src:url(fonts/dm-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Sora';font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/sora-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'Sora';font-style:normal;font-weight:100 800;font-display:swap;src:url(fonts/sora-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face{font-family:'Geist Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(fonts/geist-mono-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;}
+@font-face{font-family:'Geist Mono';font-style:normal;font-weight:400 500;font-display:swap;src:url(fonts/geist-mono-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+
+/* ---------- 2. Themes ------------------------------------------------------
+   The same four themes as Vault, with Vault's own token names and values:
+     maroon  (Vault's default) maroon desk, cream text and accent
+     amoled  pure black, light grey text, cream accent
+     white   white desk, deep maroon text and accent
+     cream   warm cream desk, maroon text and accent
+   subjects.js sets data-theme on <html> before the page draws, from the
+   saved choice or, the first time, from the system light / dark setting.
+   Token meaning (from Vault's styles.css):
+     --desk   page background        --spine  sidebar and side panels
+     --raised menus, cards           --field  text inputs
+     --ink    text                   --muted / --faint  secondary text
+     --rule   hairlines              --accent primary buttons, focus, "you are here"
+     --t1..--t6 tag colours. Vault has five; --t6 (teal) is added here
+     because there are six subjects. */
+:root,:root[data-theme="maroon"]{
+ --desk:#3a0200;--spine:#2c0100;--paper:#3a0200;--raised:#4a0602;--field:#240100;
+ --ink:#f4ebdd;--muted:color-mix(in srgb,var(--ink) 72%,transparent);--faint:color-mix(in srgb,var(--ink) 64%,transparent);
+ --rule:color-mix(in srgb,var(--ink) 11%,transparent);--rule-strong:color-mix(in srgb,var(--ink) 24%,transparent);--hover:color-mix(in srgb,var(--ink) 6%,transparent);
+ --accent:#f4ebdd;--accent-soft:color-mix(in srgb,var(--ink) 11%,transparent);--on-accent:#3a0200;
+ --danger:#f3a593;
+ --t1:#f2cd78;--t2:#b7d6f5;--t3:#b9dfb4;--t4:#f6b8a9;--t5:#dec3f3;--t6:#9fdcd3;
+ color-scheme:dark}
+:root[data-theme="amoled"]{
+ --desk:#000000;--spine:#000000;--paper:#000000;--raised:#141414;--field:#0b0b0b;
+ --ink:#ededed;--muted:rgb(237 237 237 / .7);--faint:rgb(237 237 237 / .6);
+ --rule:rgb(255 255 255 / .1);--rule-strong:rgb(255 255 255 / .22);--hover:rgb(255 255 255 / .06);
+ --accent:#f4ebdd;--accent-soft:rgb(255 255 255 / .09);--on-accent:#1a0a0e;
+ --danger:#ff8a75;
+ --t1:#f2cd78;--t2:#a5c8f0;--t3:#a8d8a1;--t4:#f6a99a;--t5:#d6b8f0;--t6:#93d6cb;
+ color-scheme:dark}
+:root[data-theme="white"]{
+ --desk:#ffffff;--spine:#f7f7f8;--paper:#ffffff;--raised:#ffffff;--field:#ffffff;
+ --ink:#000000;--muted:rgb(0 0 0 / .72);--faint:rgb(0 0 0 / .62);
+ --rule:rgb(0 0 0 / .1);--rule-strong:rgb(0 0 0 / .22);--hover:rgb(0 0 0 / .045);
+ --accent:#7a0505;--accent-soft:rgb(0 0 0 / .06);--on-accent:#ffffff;
+ --danger:#b42318;
+ --t1:#8a5d00;--t2:#1f5d8f;--t3:#2f6b2a;--t4:#a3412b;--t5:#6b3f8f;--t6:#1f6b66;
+ color-scheme:light}
+:root[data-theme="cream"]{
+ --desk:#f7f1e6;--spine:#f0e7d8;--paper:#f7f1e6;--raised:#fffaf2;--field:#fffbf5;
+ --ink:#6b0a0a;--muted:color-mix(in srgb,var(--ink) 74%,transparent);--faint:color-mix(in srgb,var(--ink) 66%,transparent);
+ --rule:color-mix(in srgb,var(--ink) 12%,transparent);--rule-strong:color-mix(in srgb,var(--ink) 26%,transparent);--hover:color-mix(in srgb,var(--ink) 6%,transparent);
+ --accent:#7a0a0a;--accent-soft:color-mix(in srgb,var(--ink) 8%,transparent);--on-accent:#f7f1e6;
+ --danger:#a9381f;
+ --t1:#8a5d00;--t2:#1f5d8f;--t3:#2f6b2a;--t4:#a3412b;--t5:#6b3f8f;--t6:#1f6b66;
+ color-scheme:light}
+
+/* Vault's fonts: Sora for headings, DM Sans for interface and reading,
+   Geist Mono for code and counts. */
+:root{
+ --head:'Sora','DM Sans',system-ui,sans-serif;
+ --ui:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+ --mono:'Geist Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;
+ --side-w:288px;--tap:44px}
+
+/* Old token names, still used by the lesson diagrams and the engine, mapped
+   onto Vault's. Each subject's colour is one of the tag colours (--subj);
+   the accent stays Vault's cream / maroon on every page. */
+:root{
+ --acc:var(--accent);--acc-2:var(--rule-strong);--acc-bg:var(--accent-soft);
+ --fg:var(--ink);--mute:var(--muted);--bg:var(--desk);--line:var(--rule);--soft:var(--hover);--soft2:var(--rule);--on-ink:var(--on-accent);
+ --amber:var(--t1);--blue:var(--t2);--green:var(--t3);--red:var(--t4);--purple:var(--t5);--teal:var(--t6);--pink:var(--t4);--gray:var(--faint);
+ --amber-bg:color-mix(in srgb,var(--t1) 12%,transparent);--blue-bg:color-mix(in srgb,var(--t2) 12%,transparent);--green-bg:color-mix(in srgb,var(--t3) 12%,transparent);
+ --red-bg:color-mix(in srgb,var(--t4) 12%,transparent);--purple-bg:color-mix(in srgb,var(--t5) 12%,transparent);--teal-bg:color-mix(in srgb,var(--t6) 12%,transparent);
+ --pink-bg:var(--red-bg);--gray-bg:var(--hover);
+ --good:var(--t3);--good-bg:var(--green-bg);--bad:var(--danger);--bad-bg:color-mix(in srgb,var(--danger) 14%,transparent);
+ --marker:color-mix(in srgb,var(--t1) 32%,transparent);
+ --subj:var(--accent)}
+/* One tag colour per subject. engine.js puts data-subject on <html>; the hub
+   and the top bar put data-s on rows and links. */
+html[data-subject="soop"],[data-s="soop"]{--subj:var(--t5)}
+html[data-subject="dsa"],[data-s="dsa"]{--subj:var(--t6)}
+html[data-subject="pns"],[data-s="pns"]{--subj:var(--t1)}
+html[data-subject="dld"],[data-s="dld"]{--subj:var(--t4)}
+html[data-subject="pse"],[data-s="pse"]{--subj:var(--t2)}
+html[data-subject="chem"],[data-s="chem"]{--subj:var(--t3)}
+
+/* ---------- 3. Base ------------------------------------------------------- */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+/* Vault reads at 16px / 1.7 in DM Sans. The page itself has no side padding
+   because the contents list sits flush against the left edge, as in Vault. */
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.7 var(--ui);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--faint);text-underline-offset:.2em}
+a:hover{text-decoration-color:var(--ink)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+/* Vault's focus ring: 2px in the accent colour. */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+img{max-width:100%;height:auto}
+::selection{background:color-mix(in srgb,var(--accent) 30%,transparent)}
+
+/* ---------- 4. Top bar -------------------------------------------------------
+   Laid out like Vault's tab strip on the darker "spine" colour: the S2 mark
+   and name on the left, one tab per subject, then search and theme buttons.
+   It stays at the top while you scroll. Detailed rules are in section 20. */
+.hubbar{position:sticky;top:0;z-index:40;display:block;padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--rule);background:var(--spine);font-size:13.5px}
+.hubbar a{text-decoration:none}
+
+/* ---------- 5. Course layout -------------------------------------------------
+   Vault's three parts: a darker "spine" on the left with the contents, a
+   hairline, then the page. */
+.app{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr);min-height:calc(100vh - 53px)}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;background:var(--spine);border-right:1px solid var(--rule);padding:16px 10px 28px max(10px,env(safe-area-inset-left,0px));font-size:13.5px}
+/* Course code in mono, course name in Sora, like the vault name block. */
+.brand{font:500 11.5px var(--mono);color:var(--faint);margin:0 8px 2px;display:flex;align-items:center;gap:7px}
+.brand::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--subj)}
+.brand-t{font:600 15px/1.3 var(--head);letter-spacing:-.01em;margin:0 8px 12px}
+.bar{height:4px;background:var(--rule);border-radius:2px;overflow:hidden;margin:6px 0 4px}
+.bar i{display:block;height:100%;background:var(--subj);width:0;border-radius:2px;transition:width .3s}
+.side>.bar{margin:0 8px 4px}
+.bar-l{font:500 11.5px var(--mono);color:var(--faint);margin:0 8px 14px}
+.nav{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px}
+/* Rows behave like Vault's sidebar rows: muted, 30px high, hover tint, and
+   the open lesson gets the accent tint with a 3px bar on its left edge. */
+.nav a{display:flex;gap:8px;align-items:baseline;min-height:30px;padding:5px 10px;text-decoration:none;font-size:13.5px;line-height:1.4;color:var(--muted);border-radius:6px}
+.nav a:hover{background:var(--hover);color:var(--ink)}
+.nav a[aria-current="page"]{background:color-mix(in srgb,var(--accent) 16%,transparent);box-shadow:inset 3px 0 0 var(--accent);color:var(--ink);font-weight:600}
+.nav .n{font:500 11px var(--mono);color:var(--faint);min-width:2.5em;flex:none}
+.nav .ck{margin-left:auto;font-weight:700;color:var(--t3);flex:none}
+/* Module headings look like Vault's "Notebooks" tree headings, with the
+   done count as a small pill. */
+.mod>button{width:100%;display:flex;justify-content:space-between;gap:8px;align-items:center;text-align:left;background:none;border:0;border-radius:6px;padding:14px 10px 4px;font:600 13px/1.3 var(--ui);color:var(--ink);min-height:40px}
+.mod>button:hover{background:var(--hover)}
+.mod>button small{flex:none;font:500 10.5px/16px var(--mono);color:var(--ink);background:color-mix(in srgb,var(--accent) 22%,transparent);border-radius:9px;padding:1px 6px}
+.mod>ul[hidden]{display:none}
+.menu-btn{display:none}
+main{min-width:0;padding:44px max(24px,5vw) 96px}
+main>section{max-width:760px;margin:0 auto}
+
+/* ---------- 6. Type ----------------------------------------------------------
+   Vault's page headings: Sora 600 with tight tracking. */
+h1,h2,h3{font-family:var(--head);color:var(--ink);letter-spacing:-.02em;line-height:1.2;text-wrap:balance}
+h1{font-size:2.25rem;font-weight:600;letter-spacing:-.025em;margin:0 0 12px}
+h2{font-size:1.35rem;font-weight:600;margin:2em 0 .4em}
+h3{font-size:1.1rem;font-weight:600;margin:1.5em 0 .3em}
+p{margin:0 0 .8em}
+.lead{font-size:1.06rem;color:var(--muted);max-width:64ch}
+.meta{font-size:13px;color:var(--faint);margin:0 0 8px}
+/* Chips are Vault's mono chips (used for "High-yield" and question sources). */
+.chip{display:inline-flex;align-items:center;font:12px var(--mono);border:1px solid var(--rule-strong);color:var(--ink);border-radius:6px;padding:0 7px;vertical-align:middle;margin-left:8px;white-space:nowrap}
+.chip.s{border-color:color-mix(in srgb,var(--t1) 60%,transparent);color:var(--t1)}
+
+/* ---------- 7. Callouts ------------------------------------------------------
+   Vault's callout: hairline border, 6% ink wash, Sora title. Kinds are told
+   apart by a tag-coloured border (warnings also get a faint fill). */
+.box{border:1px solid var(--rule);border-radius:8px;padding:10px 14px;margin:.9em 0;background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.box>:last-child{margin-bottom:0}
+.box .t{font:600 14px/1.4 var(--head);color:var(--ink);margin:0 0 4px}
+.box.def,.box.key{border-color:color-mix(in srgb,var(--t2) 40%,transparent)}
+.box.formula{border-color:color-mix(in srgb,var(--t5) 40%,transparent)}
+.box.tip,.box.good{border-color:color-mix(in srgb,var(--t3) 40%,transparent)}
+.box.warn{border-color:color-mix(in srgb,var(--t1) 45%,transparent);background:color-mix(in srgb,var(--t1) 7%,transparent)}
+.box.danger{border-color:color-mix(in srgb,var(--danger) 45%,transparent);background:color-mix(in srgb,var(--danger) 7%,transparent)}
+.box.exam{border:1px dashed color-mix(in srgb,var(--t4) 70%,transparent);background:none}
+.box.note{background:none}
+/* A small tag-coloured dot before each callout title says what kind it is. */
+.box .t::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 8px 1px 0;background:var(--faint)}
+.box.def .t::before,.box.key .t::before{background:var(--t2)}.box.formula .t::before{background:var(--t5)}.box.tip .t::before,.box.good .t::before{background:var(--t3)}
+.box.warn .t::before{background:var(--t1)}.box.danger .t::before{background:var(--danger)}.box.exam .t::before{background:var(--t4)}
+
+/* ---------- 8. Tables and code (Vault's .prose rules) ----------------------- */
+.tw{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;font-size:.92em}
+th,td{border:1px solid var(--rule);padding:6px 10px;text-align:center;vertical-align:top}
+th{background:var(--spine);font:600 .95em var(--head)}
+td.l,th.l{text-align:left}
+td.hl,tr.hl td{background:var(--marker);font-weight:700}
+td.g{background:var(--green-bg)!important}td.r{background:var(--red-bg)!important}td.y{background:var(--amber-bg)!important}td.b{background:var(--blue-bg)!important}td.p{background:var(--purple-bg)!important}
+code,.mono{font-family:var(--mono);font-size:.88em}
+:not(pre)>code{background:var(--spine);border:1px solid var(--rule);border-radius:4px;padding:1px 4px}
+pre{background:var(--spine);border:1px solid var(--rule);border-radius:6px;padding:12px 14px;overflow-x:auto;font:13.5px/1.55 var(--mono);margin:.6em 0 1em}
+pre code{font-size:inherit;background:none;border:0;padding:0}
+ul,ol{padding-left:1.4em;margin:0 0 .8em}
+li{margin:3px 0}
+li::marker{color:var(--faint)}
+blockquote{margin:.8em 0;padding:2px 0 2px 16px;border-left:2px solid var(--accent);color:var(--muted)}
+
+/* ---------- 9. Worked examples --------------------------------------------
+   A Vault card: hairline border on the raised colour. The label sits on the
+   top line as a mono chip. */
+.wex{border:1px solid var(--rule);border-radius:8px;background:var(--raised);padding:14px 16px 12px;margin:1.4em 0}
+.wex .lab{display:inline-block;font:500 12px var(--mono);color:var(--ink);border:1px solid var(--rule-strong);border-radius:6px;padding:0 7px;margin:0 0 8px}
+.wex .q{font-weight:600;margin:0 0 6px}
+.wex .sol{font:600 13px var(--ui);color:var(--faint);margin:10px 0 2px}
+.wex ol,.wex ul{margin:0 0 6px}
+/* Final answers get Vault's ==highlight== look so they are easy to spot. */
+.wex .ans{font-weight:600;margin:8px 0 0;background:var(--marker);display:inline;padding:1px 4px;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+svg.fig,.fig svg{display:block;max-width:100%;height:auto;margin:16px auto;color:var(--ink)}
+details.ans{border:1px solid var(--rule);border-radius:8px;padding:4px 12px;margin:10px 0}
+details.ans>summary{cursor:pointer;font:500 13.5px var(--ui);color:var(--ink);min-height:36px;display:flex;align-items:center}
+details.ans[open]>summary{margin-bottom:6px;border-bottom:1px solid var(--rule)}
+
+/* ---------- 10. Tools and buttons (Vault's .btn and .primary) -------------- */
+.tool{border:1px solid var(--rule);border-radius:10px;padding:14px 16px;margin:1.4em 0;background:var(--spine)}
+.tool>.tt{font:600 14px var(--head);margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tool>.tt span{color:var(--faint);font:400 13px var(--ui)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.tool input,.tool select,.tool textarea{border:1px solid var(--rule-strong);border-radius:8px;padding:5px 9px;background:var(--field);min-height:34px;max-width:100%}
+.tool input[type=checkbox],.tool input[type=radio]{min-height:0}
+.tool textarea{width:100%}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:34px;padding:0 12px;border:1px solid var(--rule-strong);border-radius:8px;background:none;font-size:13px;font-weight:500;color:var(--ink);white-space:nowrap;transition:background .12s}
+.btn:hover{background:var(--hover)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn.p,.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.p:hover,.btn.primary:hover{opacity:.9;background:var(--accent)}
+.out{display:block;font:13px var(--mono);background:var(--field);border:1px solid var(--rule);border-radius:6px;padding:8px 10px;margin:8px 0;overflow-x:auto;white-space:normal}
+.out:empty{display:none}
+
+/* ---------- 11. Quizzes ------------------------------------------------------
+   Answers are bordered rows. Right and wrong are shown by colour and by a
+   text cue (bold for right, line-through for the wrong pick). */
+.quiz{margin:10px 0}
+.qq{border-top:1px solid var(--rule);padding:14px 0 6px}
+.qq .qt{font-weight:600;margin:0 0 8px}
+.qq .qt .qn{font:500 12px var(--mono);color:var(--faint);margin-right:8px}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--rule);background:none;border-radius:8px;padding:8px 12px;min-height:var(--tap)}
+.opt:hover:not(:disabled){background:var(--hover);border-color:var(--rule-strong)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:color-mix(in srgb,var(--t3) 70%,transparent);background:var(--green-bg);font-weight:600}
+.opt.wrong{border-color:color-mix(in srgb,var(--danger) 70%,transparent);background:var(--bad-bg);text-decoration:line-through;text-decoration-color:var(--danger)}
+.why{margin:8px 0 0;font-size:.94rem;color:var(--muted);padding:8px 12px;background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:8px}
+.why[hidden]{display:none}
+.score{font:500 12px var(--mono);color:var(--faint)}
+
+/* ---------- 12. Exam questions and lesson footer --------------------------- */
+.ex{border-top:1px solid var(--rule);padding:14px 0}
+.ex .eq{font-weight:600;margin:0 0 6px}
+.ex .m{font:500 11.5px var(--mono);border:1px solid color-mix(in srgb,var(--t4) 60%,transparent);color:var(--t4);border-radius:6px;padding:0 6px;margin-left:8px;vertical-align:middle;white-space:nowrap}
+/* "Mark lesson as done" is a normal button until pressed, then Vault's
+   cream primary button. */
+.donebtn{display:inline-flex;align-items:center;margin:2.4em 0 8px;border:1px solid var(--rule-strong);background:none;border-radius:8px;padding:0 16px;min-height:38px;font-weight:600;color:var(--ink)}
+.donebtn:hover{background:var(--hover)}
+.donebtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:20px;border-top:1px solid var(--rule);padding-top:14px}
+.pager a{text-decoration:none;max-width:48%;font:600 14.5px/1.35 var(--head);padding:6px 10px;margin:0 -10px;border-radius:8px}
+.pager a:hover{background:var(--hover)}
+.pager a small{display:block;font:500 12px var(--ui);color:var(--faint);margin-bottom:2px}
+.pager .nx{text-align:right;margin-left:auto}
+
+/* ---------- 13. Course overview ---------------------------------------------- */
+.mods{margin:1.4em 0;border-top:1px solid var(--rule)}
+.mcard{border-bottom:1px solid var(--rule);padding:18px 0}
+.mcard h3{margin:0 0 4px;font-size:1.2rem}
+.mcard .bar{max-width:320px}
+.mcard .bar-l{margin:0 0 8px}
+.mcard ol{columns:2;column-gap:28px;font-size:.93rem}
+.mcard p.syl{font-size:.92rem;color:var(--muted)}
+.ln{font-size:13.5px;margin:8px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+.ln a{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border:1px solid var(--rule-strong);border-radius:8px;text-decoration:none;font-weight:500}
+.ln a:first-child{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.ln a:hover{opacity:.9}
+/* Quiz / exam-bank switch: Vault's underlined tab line. */
+.filter{display:flex;gap:18px;flex-wrap:wrap;margin:10px 0;border-bottom:1px solid var(--rule)}
+.filter button{min-height:36px;padding:0 1px;border:0;background:none;font-size:13.5px;font-weight:500;color:var(--muted)}
+.filter button:hover{color:var(--ink)}
+.filter button[aria-pressed="true"]{color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0}
+
+/* ---------- 14. Phones: the spine turns into a "Lessons" button ------------ */
+@media (max-width:860px){
+ .app{grid-template-columns:1fr}
+ .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--rule);padding:14px 16px}
+ .side .navwrap[hidden]{display:none}
+ .menu-btn{display:flex;width:100%;justify-content:space-between;align-items:center;gap:10px;margin-top:4px;min-height:var(--tap);padding:0 12px;border:1px solid var(--rule);border-radius:10px;background:transparent;font:600 13.5px var(--ui);text-align:left}
+ .menu-btn span{font-weight:400;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ main{padding:28px 18px 80px}
+ .mcard ol{columns:1}
+ h1{font-size:1.8rem}
+ h2{font-size:1.25rem}
+}
+@media (min-width:861px){.side .navwrap[hidden]{display:block}}
+
+/* ---------- 15. Figures, cards, tags, highlights ---------------------------- */
+figure{margin:1.2em 0}
+/* Slide pictures stay on white so scanned slides read in every theme. */
+figure.shot img{display:block;border:1px solid var(--rule);border-radius:6px;background:#fff;margin:0 auto}
+figcaption{font-size:13px;color:var(--faint);text-align:center;margin-top:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:1em 0}
+.card2{border:1px solid var(--rule);border-radius:8px;padding:10px 12px;background:var(--raised)}
+.card2>b:first-child{display:block;margin-bottom:4px;font:600 14px var(--head);color:var(--ink)}
+/* Coloured cards keep the raised background and show their colour as a dot. */
+.card2>b:first-child::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 8px 1px 0;background:var(--faint)}
+.card2.blue>b:first-child::before{background:var(--t2)}.card2.green>b:first-child::before{background:var(--t3)}.card2.amber>b:first-child::before{background:var(--t1)}.card2.red>b:first-child::before,.card2.pink>b:first-child::before{background:var(--t4)}.card2.purple>b:first-child::before{background:var(--t5)}.card2.teal>b:first-child::before{background:var(--t6)}
+.tag{display:inline-flex;align-items:center;font:12px var(--mono);border:1px solid var(--rule-strong);border-radius:6px;padding:0 6px}
+.tag.blue{border-color:var(--t2);color:var(--t2)}.tag.green{border-color:var(--t3);color:var(--t3)}.tag.amber{border-color:var(--t1);color:var(--t1)}.tag.red,.tag.pink{border-color:var(--t4);color:var(--t4)}.tag.purple{border-color:var(--t5);color:var(--t5)}
+.hl-b{background:var(--blue-bg);padding:0 3px;border-radius:3px}.hl-g{background:var(--green-bg);padding:0 3px;border-radius:3px}.hl-y{background:var(--marker);padding:0 3px;border-radius:3px}.hl-r{background:var(--red-bg);padding:0 3px;border-radius:3px}.hl-p{background:var(--purple-bg);padding:0 3px;border-radius:3px}
+
+/* ---------- 16. Click-through steps ------------------------------------------- */
+.steps{border:1px solid var(--rule);border-radius:8px;padding:12px 16px;margin:1em 0;background:var(--raised)}
+.steps .st{display:none;padding:2px 0}.steps .st.on{display:block}
+.steps .nav2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;font:500 12px var(--mono);color:var(--faint)}
+
+/* ---------- 17. Flashcards ---------------------------------------------------
+   Styled like Vault's review card: question on a raised card, tap or press
+   Enter / Space to show the answer. */
+.flips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:1em 0}
+.flip{border:1px solid var(--rule);border-radius:10px;padding:30px 14px 14px;min-height:110px;cursor:pointer;position:relative;background:var(--raised)}
+.flip:hover{border-color:var(--rule-strong)}
+.flip .fr{font:600 15px/1.45 var(--head)}
+.flip .bk{display:none}
+.flip.on{background:var(--accent-soft);border-color:var(--rule-strong)}
+.flip.on .fr{display:none}.flip.on .bk{display:block}
+.flip::after{content:"Question";position:absolute;left:14px;top:8px;font:500 11.5px var(--mono);color:var(--faint)}
+.flip.on::after{content:"Answer"}
+.reveal{margin:12px 0}
+
+/* ---------- 18. Diagram colour helpers ---------------------------------------
+   Lesson SVGs use these classes so they follow the theme: stroke s-*,
+   tinted fill f-*, solid fill d-*, text fill t-*. */
+svg .s-acc{stroke:var(--subj)}svg .s-blue{stroke:var(--t2)}svg .s-green{stroke:var(--t3)}svg .s-amber{stroke:var(--t1)}svg .s-red{stroke:var(--t4)}svg .s-purple{stroke:var(--t5)}svg .s-teal{stroke:var(--t6)}svg .s-pink{stroke:var(--t4)}svg .s-gray{stroke:var(--faint)}
+svg .f-acc{fill:color-mix(in srgb,var(--subj) 14%,transparent)}svg .f-blue{fill:var(--blue-bg)}svg .f-green{fill:var(--green-bg)}svg .f-amber{fill:var(--amber-bg)}svg .f-red{fill:var(--red-bg)}svg .f-purple{fill:var(--purple-bg)}svg .f-teal{fill:var(--teal-bg)}svg .f-pink{fill:var(--red-bg)}svg .f-gray{fill:var(--hover)}svg .f-bg{fill:var(--desk)}
+svg .d-acc{fill:var(--subj)}svg .d-blue{fill:var(--t2)}svg .d-green{fill:var(--t3)}svg .d-amber{fill:var(--t1)}svg .d-red{fill:var(--t4)}svg .d-purple{fill:var(--t5)}svg .d-teal{fill:var(--t6)}svg .d-pink{fill:var(--t4)}svg .d-gray{fill:var(--faint)}
+svg .t-acc{fill:var(--subj)}svg .t-blue{fill:var(--t2)}svg .t-green{fill:var(--t3)}svg .t-amber{fill:var(--t1)}svg .t-red{fill:var(--t4)}svg .t-purple{fill:var(--t5)}svg .t-teal{fill:var(--t6)}svg .t-pink{fill:var(--t4)}svg .t-mute{fill:var(--faint)}
+
+/* ==========================================================================
+   20. Features layer, in Vault's language.
+   Styles the parts added on 18 Dec (search, theme button, contents chips,
+   score ring, flashcards, reading bar, phone dock, sparks). The rules follow
+   the rest of this file: borders instead of shadows, 8 to 10px corners,
+   the theme's accent for anything "on", and no blur or gradients.
+   ========================================================================== */
+html{scroll-padding-top:72px}
+
+/* Top bar pieces. The "S2" mark is drawn by .logo, so the older ::before
+   mark from section 4 is switched off when .logo is present. */
+.hubbar .hb-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 20px;width:100%}
+.hubbar .home{display:inline-flex;align-items:center;gap:10px;flex:none;color:var(--ink);font:600 15px var(--head);text-decoration:none}
+.hubbar .home::before{content:none}
+.hubbar .logo{display:grid;place-items:center;width:28px;height:28px;border-radius:7px;background:var(--accent);color:var(--on-accent);font:700 12px var(--mono)}
+.hubbar .subs{flex:1;min-width:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.hubbar .subs::-webkit-scrollbar{display:none}
+.hubbar .subs a{flex:none;display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:8px;color:var(--muted);font:500 14px var(--ui);text-decoration:none}
+.hubbar .subs a:hover{background:var(--hover);color:var(--ink)}
+.hubbar .subs a i{width:8px;height:8px;border-radius:2px;background:var(--c,var(--subj))}
+/* Current subject: the same look as an active row in Vault's sidebar. */
+.hubbar .subs a[aria-current="page"]{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
+/* Icon buttons (search, theme) are Vault's bordered 8px buttons. */
+.hubbar .ib{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:36px;min-width:36px;padding:4px 10px;border-radius:8px;background:transparent;border:1px solid var(--rule-strong);color:var(--ink);font:500 13px var(--ui);cursor:pointer}
+.hubbar .ib:hover{background:var(--hover)}
+.hubbar .ib .kb{color:var(--muted);font:500 12px var(--mono)}
+.hubbar .ib>span[aria-hidden]{font-size:16px;line-height:1}
+@media (max-width:640px){.hubbar .ht,.hubbar .ib .kb{display:none}.hubbar .ib{padding:4px}.hubbar .hb-in{padding:6px 12px}}
+
+/* Search panel: a plain bordered sheet over a dimmed page. */
+.s2search{position:fixed;inset:0;z-index:100;display:none;background:color-mix(in srgb,var(--desk) 78%,transparent);padding:max(10vh,20px) 14px 14px}
+.s2search.on{display:block}
+.s2s-box{max-width:620px;margin:0 auto;background:var(--raised);border:1px solid var(--rule-strong);border-radius:10px;overflow:hidden}
+.s2s-in{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--rule);color:var(--muted)}
+.s2s-in input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:400 16px var(--ui);outline:none}
+.s2s-x{border:1px solid var(--rule-strong);background:var(--field);border-radius:6px;padding:3px 7px;color:var(--muted);font:500 12px var(--mono)}
+.s2s-res{list-style:none;margin:0;padding:6px;max-height:55vh;overflow:auto}
+.s2s-res li{margin:0}
+.s2s-res a{display:flex;gap:10px;align-items:baseline;padding:9px 12px;border-radius:8px;color:var(--ink);text-decoration:none}
+.s2s-res li[aria-selected] a,.s2s-res a:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.s2s-tag{flex:none;padding:1px 7px;border-radius:5px;background:var(--c);color:var(--desk);font:600 11px var(--mono)}
+.s2s-empty{padding:18px;color:var(--muted);text-align:center}
+.s2s-hint{margin:0;padding:8px 14px;border-top:1px solid var(--rule);color:var(--muted);font-size:12px}
+
+/* Progress bars on course pages and flashcards: flat accent fill. */
+.bar,.fcbar{height:6px;border-radius:3px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}
+.bar i,.fcbar i{display:block;height:100%;background:var(--accent);transition:width .3s}
+
+/* Contents chips at the top of a lesson: Vault's tab-underline links. */
+.toc{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin:4px 0 24px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+.toc span{color:var(--muted);font:600 13px var(--ui)}
+.toc a{color:var(--muted);font:500 14px var(--ui);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
+.toc a:hover{color:var(--ink);border-bottom-color:var(--accent)}
+@media (max-width:860px){.toc{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.toc::-webkit-scrollbar{display:none}.toc a,.toc span{flex:none;white-space:nowrap}}
+
+/* Quiz score ring. */
+.score{display:flex;align-items:center;gap:12px}
+.donut{width:56px;height:56px;flex:none;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:6}
+.donut .d0{stroke:color-mix(in srgb,var(--ink) 9%,transparent)}.donut .d1{stroke:color-mix(in srgb,var(--danger) 35%,transparent)}.donut .d2{stroke:var(--accent)}
+.donut text{transform:rotate(90deg);transform-origin:28px 28px;font:600 12px var(--mono);fill:var(--ink)}
+
+/* Flashcards: two bordered faces. The flip is kept (it is the point of a
+   flashcard) but is turned off for people who ask for less motion. */
+.fcn{color:var(--muted);font:500 13px var(--mono);margin:8px 0}
+.fc{position:relative;min-height:240px;perspective:1200px;cursor:pointer;outline:none}
+.fc>div{position:absolute;inset:0;padding:22px;border-radius:10px;background:var(--raised);border:1px solid var(--rule-strong);backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .4s;display:flex;flex-direction:column;gap:10px;overflow:auto}
+.fc small{color:var(--muted);font:600 13px var(--ui)}
+.fc em{margin-top:auto;color:var(--muted);font-size:13px;font-style:normal}
+.fc .fc-b{transform:rotateY(180deg);background:var(--paper)}
+.fc.on .fc-f{transform:rotateY(-180deg)}.fc.on .fc-b{transform:rotateY(0)}
+.fc:focus-visible>div{outline:2px solid var(--accent);outline-offset:2px}
+.fcr{margin-top:14px}
+.empty{padding:28px;text-align:center;background:var(--raised);border:1px dashed var(--rule-strong);border-radius:10px;color:var(--muted)}
+.empty b{color:var(--ink)}
+
+/* Done sparks: small squares in the subject colour. */
+.spark{position:absolute;z-index:90;width:7px;height:7px;border-radius:1px;pointer-events:none;animation:spark .8s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--dx),var(--dy)) rotate(200deg);opacity:0}}
+
+/* Reading progress line at the very top. */
+.readbar{position:fixed;left:0;right:0;top:0;height:2px;z-index:60;pointer-events:none}
+.readbar i{display:block;height:100%;width:0;background:var(--accent)}
+
+/* Phone dock: a solid bordered bar, accent "Done" button in the middle. */
+.dock{display:none}
+@media (max-width:860px){
+ .app{padding-bottom:96px}
+ .dock{display:flex;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;gap:6px;padding:6px;border-radius:12px;background:var(--raised);border:1px solid var(--rule-strong)}
+ .dock>*{flex:1;min-height:46px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--ink);font-size:20px;text-decoration:none}
+ .dock>*:hover{background:var(--hover)}
+ .dock [data-dm]{flex:2;display:flex;align-items:center;justify-content:center;white-space:nowrap;background:var(--accent);color:var(--on-accent);font:600 15px var(--ui)}
+ .dock [data-dm] span{margin-left:4px}
+ .dock .off{opacity:.3;pointer-events:none}
+}
+@media (prefers-reduced-motion:reduce){.fc>div,.bar i,.fcbar i{transition:none}.spark{display:none}}
+
+/* ---------- Calm layer: more air, fewer competing lines ------------------- */
+.lesson{line-height:1.75}
+.lesson>p,.lesson li{font-size:16.5px}
+.lesson h2{margin-top:2.6em;margin-bottom:.7em}
+.lesson .box,.lesson .wex,.lesson .tool,.lesson .tw{margin-block:22px}

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Sem 2 study hub</title>
+<meta name="claude:search" content="One combined study website for six VIT semester 2 subjects: Structured and Object-Oriented Programming (BACSE104), Data Structures and Algorithms (BAITE102), Probability and Statistics (BAMAT207), Digital Logic Design and Computer Organization (BAITE101), Principles of Software Engineering (BAITE103) and Applied Chemistry (BACHY105). Interactive lessons, diagrams, quizzes, flashcards, exam banks, search, exam countdowns and progress tracking.">
+<link rel="stylesheet" href="shared/engine.css">
+<script src="shared/subjects.js"></script>
+<script src="shared/lesson-index.js"></script>
+<style>
+/* ==========================================================================
+   Hub page in Vault's UI language
+   --------------------------------------------------------------------------
+   Vault's Home screen is the model: a big Sora title with the date under it,
+   small muted section titles, hairline rules between parts, bordered 8px
+   buttons, and notebooks shown as covers (a base colour with a CSS pattern,
+   a darker spine on the left and a thin line near the bottom).
+   No shadows, gradients, glows or emoji. All colours come from the theme
+   tokens in shared/engine.css, so the page follows all four themes.
+   ========================================================================== */
+html,body{overflow-x:hidden}
+.hub>section{max-width:none;margin:0} /* undo the lesson-width rule in engine.css */
+.hub>section.subjects-wrap{margin-top:36px}
+/* Empty track colour for rings, bars and the activity grid: a light wash of
+   the text colour, so it shows on every theme (--field matches the page in White). */
+.hub{--track:color-mix(in srgb,var(--ink) 9%,transparent)}
+.hub{max-width:1180px;margin:0 auto;padding:40px max(20px,5vw) 80px;box-sizing:border-box}
+/* Vault's section titles: 600 13px, muted, sentence case, no eyebrow caps. */
+.section-title{display:flex;align-items:baseline;gap:8px;margin:0 0 12px;font:600 13px/1.3 var(--ui);color:var(--muted)}
+.section-title small{margin-left:auto;font:400 12px var(--ui);color:var(--faint)}
+
+/* ---- Page head: greeting, date, three numbers, overall ring ---- */
+.head{display:flex;align-items:center;gap:28px;padding-bottom:28px;border-bottom:1px solid var(--rule)}
+.head>div{flex:1;min-width:0}
+.head h1{margin:0;font-size:clamp(1.9rem,5vw,2.4rem)}
+.head p{margin:2px 0 0;color:var(--faint);font-size:14px}
+/* The numbers are plain mono figures with a label, like Vault's stat line. */
+.stats{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:20px}
+.stats b{display:block;font:600 22px/1.2 var(--mono);color:var(--ink)}
+.stats span{font-size:12.5px;color:var(--muted)}
+.ring{flex:none;position:relative;width:112px;height:112px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring .r0{stroke:var(--track)}.ring .r1{stroke:var(--accent);transition:stroke-dasharray .8s}
+.ring div{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:600 22px/1 var(--mono);color:var(--ink)}
+.ring div small{display:block;margin-top:4px;font:400 11px var(--ui);color:var(--muted)}
+
+/* ---- Three panels in a row, divided by hairlines (not cards) ---- */
+.panels{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--rule)}
+.panels>section{min-width:0;padding:24px 24px 26px}
+.panels>section:first-child{padding-left:0}
+.panels>section:last-child{padding-right:0}
+.panels>section+section{border-left:1px solid var(--rule)}
+
+/* Continue: one Vault list row with a mini cover, then two bordered buttons. */
+.big{display:flex;align-items:center;gap:12px;padding:8px;margin:0 -8px 14px;border-radius:8px;color:var(--ink);text-decoration:none}
+.big:hover{background:var(--hover)}
+.big small{display:block;font:500 11.5px var(--mono);color:var(--faint)}
+.big b{font-weight:600}
+.qa{display:flex;flex-wrap:wrap;gap:8px}
+.qa button,.qa a{flex:1;display:grid;place-items:center;min-height:38px;padding:0 12px;border:1px solid var(--rule-strong);border-radius:8px;background:transparent;color:var(--ink);font:500 13.5px var(--ui);text-decoration:none;cursor:pointer;white-space:nowrap}
+.qa button:hover,.qa a:hover{background:var(--hover)}
+/* The search button is the main action, so it gets Vault's filled accent. */
+.qa button{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.qa button:hover{background:color-mix(in srgb,var(--accent) 88%,var(--ink))}
+
+/* Exam countdown: three bordered tiles with a date field each. */
+.exams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ex2{display:block;padding:10px 8px 8px;border:1px solid var(--rule);border-radius:8px;text-align:center;color:var(--ink);cursor:pointer}
+.ex2:hover{border-color:var(--rule-strong)}
+.ex2 b{display:block;font:600 26px/1.15 var(--mono)}
+.ex2 span{display:block;font-size:12px;color:var(--muted)}
+.ex2.soon b{color:var(--danger)}
+.ex2 input{font-size:11.5px!important;width:100%;min-width:0;box-sizing:border-box;margin-top:8px;padding:3px 4px;border:1px solid var(--rule-strong);border-radius:6px;background:var(--field);color:var(--ink);font:12px var(--ui);color-scheme:light dark}
+
+/* Exam readiness: three thin bars per subject (CAT-1, CAT-2, FAT). */
+.readiness .hd,.readiness .rr{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr));gap:6px;align-items:center}
+.readiness .hd{margin-bottom:8px;font:500 11.5px var(--mono);color:var(--faint)}
+.readiness .rr{margin-bottom:9px;font-size:13px}
+.readiness .rr span{font-weight:600}
+.readiness .bars{display:contents}
+.readiness .bars i{position:relative;height:8px;border-radius:4px;background:var(--track);overflow:hidden}
+.readiness .bars i b{position:absolute;inset:0 auto 0 0;background:var(--c)}
+
+/* Study activity: a calendar grid that uses the accent in four steps. */
+/* Fixed 13px squares so the grid stays compact on wide screens. */
+.heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,13px);grid-auto-columns:13px;gap:3px;overflow-x:auto}
+.heat i{border-radius:2px;background:var(--track)}
+.heat i[data-l="1"],.legend i[data-l="1"]{background:color-mix(in srgb,var(--accent) 28%,var(--track))}
+.heat i[data-l="2"],.legend i[data-l="2"]{background:color-mix(in srgb,var(--accent) 52%,var(--track))}
+.heat i[data-l="3"],.legend i[data-l="3"]{background:color-mix(in srgb,var(--accent) 76%,var(--track))}
+.heat i[data-l="4"],.legend i[data-l="4"]{background:var(--accent)}
+.heat i.t{outline:1.5px solid var(--ink);outline-offset:0}
+.legend{display:flex;align-items:center;gap:4px;margin-top:10px;font-size:12px;color:var(--faint)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--track)}
+
+/* ---- Subjects: Vault list rows, each with a small notebook cover ---- */
+.subjects-wrap{margin-top:32px}
+.subjects{list-style:none;margin:0;padding:0}
+.sc{position:relative;display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px 20px;align-items:center;padding:14px 8px;margin:0 -8px;border-bottom:1px solid var(--rule);border-radius:8px}
+.sc:hover{background:var(--hover)}
+.sc h3{margin:0;font:600 15.5px/1.3 var(--head)}
+.sc h3 a{color:var(--ink);text-decoration:none}
+/* The whole row opens the course; module gauges and "Next up" sit above it. */
+.sc h3 a::after{content:"";position:absolute;inset:0}
+.sc .code{display:block;margin-top:2px;font:500 12px var(--mono);color:var(--faint)}
+.sc .pc{font:600 18px var(--mono);color:var(--ink);text-align:right;min-width:3.2em}
+.nx{position:relative;z-index:1;display:inline-block;margin-top:6px;font-size:13.5px;color:var(--muted);text-decoration:none}
+.nx b{color:var(--ink);font:600 12.5px var(--mono);margin-right:4px}
+.nx:hover{color:var(--ink);text-decoration:underline}
+
+/* Mini notebook cover. Same recipe as Vault's covers: base colour + pattern,
+   a spine on the left and a thin line near the bottom. The base colours are
+   deep enough that the white symbol stays readable in every theme. */
+.ic{position:relative;display:grid;place-items:center;flex:none;width:46px;height:60px;padding-left:6px;box-sizing:border-box;border-radius:3px 8px 8px 3px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);background:var(--cv,#4a4a4a);color:#fff;font:600 17px var(--head);overflow:hidden}
+.ic::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:rgb(0 0 0 / .25)}
+.ic::after{content:"";position:absolute;left:12px;right:6px;bottom:8px;height:1px;background:currentColor;opacity:.4}
+[data-s="soop"] .ic{--cv:repeating-linear-gradient(0deg,rgba(255,255,255,.07) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 1px,transparent 1px 4px),#58407e}
+[data-s="dsa"] .ic{--cv:repeating-linear-gradient(0deg,rgba(255,255,255,.13) 0 1px,transparent 1px 8px),repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 1px,transparent 1px 8px),#245e59}
+[data-s="pns"] .ic{--cv:radial-gradient(circle,rgba(255,255,255,.22) 0 1px,transparent 1.6px) 0 0/7px 7px,#7a5512}
+[data-s="dld"] .ic{--cv:repeating-linear-gradient(135deg,rgba(255,255,255,.1) 0 6px,transparent 6px 13px),#8a3524}
+[data-s="pse"] .ic{--cv:linear-gradient(180deg,transparent 0 34%,rgba(255,255,255,.18) 34% 56%,transparent 56%),#264d78}
+[data-s="chem"] .ic{--cv:linear-gradient(225deg,rgba(0,0,0,.3) 0 10%,transparent 10%),linear-gradient(315deg,rgba(0,0,0,.3) 0 10%,transparent 10%),#3b6a2c}
+.big .ic{width:38px;height:50px;font-size:15px}
+
+/* Six module gauges per subject: bordered cells that fill from the bottom. */
+.mods6{position:relative;z-index:1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.mods6 a{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:2px;border-radius:6px;color:var(--faint);font:500 11px var(--mono);text-align:center;text-decoration:none}
+.mods6 a:hover,.mods6 a.full{color:var(--ink)}
+.mods6 a.full .g{border-color:var(--c)}
+.mods6 .g{position:relative;display:block;height:28px;border:1px solid var(--rule-strong);border-radius:5px;overflow:hidden;background:var(--desk)}
+.mods6 .g i{position:absolute;left:0;right:0;bottom:0;background:var(--c)}
+.mods6 a:hover .g{border-color:var(--ink)}
+
+.foot{max-width:80ch;margin:32px 0 0;padding:10px 14px;border:1px solid var(--rule);border-radius:8px;background:color-mix(in srgb,var(--ink) 6%,transparent);color:var(--muted);font-size:13.5px}
+.foot b{color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:980px){
+ .panels{grid-template-columns:1fr 1fr}
+ .panels>section:first-child{grid-column:1/-1;padding-right:0;border-bottom:1px solid var(--rule)}
+ .panels>section:nth-child(2){padding-left:0;border-left:0}
+}
+@media (max-width:720px){
+ .hub{padding-top:28px}
+ .head{gap:16px}.ring{width:84px;height:84px}.ring div{font-size:17px}
+ .panels{display:block}
+ .panels>section{padding:22px 0!important;border-left:0!important}
+ .panels>section+section{border-top:1px solid var(--rule)}
+ .panels>section:first-child{border-bottom:0}
+ .sc{grid-template-columns:auto minmax(0,1fr) auto}
+ .sc .pc{grid-column:3;grid-row:1}
+ .sc .mods6{grid-column:1/-1;grid-row:2}
+}
+@media (max-width:420px){.ring{display:none}.stats{gap:8px 22px}}
+
+.panels.one{display:block;border:0;padding:0}
+.panels.one .cont{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:20px 0;border-bottom:1px solid var(--rule)}
+.panels.one .cont .section-title{display:none}
+.panels.one #cont{flex:1;min-width:240px}
+.panels.one .qa{margin:0}
+.more{margin-top:36px;border-top:1px solid var(--rule)}
+.more summary{cursor:pointer;list-style:none;padding:18px 0;font:600 15px var(--ui);color:var(--ink);display:flex;align-items:center;gap:8px}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"+";margin-left:auto;font:400 20px var(--mono);color:var(--muted)}
+.more[open] summary::after{content:"−"}
+.more .panels{border-top:0}
+.heatwrap{margin-top:28px}
+.hub .foot{background:none;border:0;padding:0;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<main class="hub" id="main">
+ <section class="head" aria-labelledby="greet">
+  <div>
+   <h1 id="greet">Semester 2</h1>
+   <p id="sub">Six subjects in one place.</p>
+   <div class="stats">
+    <div><b id="sDone">0</b><span>lessons done</span></div>
+    <div><b id="sStreak">0</b><span>day streak</span></div>
+    <div><b id="sToday">0</b><span>actions today</span></div>
+   </div>
+  </div>
+  <div class="ring" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="r0" cx="60" cy="60" r="50"/><circle class="r1" id="ring" cx="60" cy="60" r="50" stroke-dasharray="0 400"/></svg><div><span id="pct">0%<small>overall</small></span></div></div>
+ </section>
+
+ <div class="panels one">
+  <section class="cont" aria-labelledby="h-cont">
+   <h2 class="section-title" id="h-cont">Continue</h2>
+   <div id="cont"></div>
+   <div class="qa">
+    <button type="button" onclick="sem2Search('')">Search lessons</button>
+    <a id="rand" href="#">Random lesson</a>
+   </div>
+  </section>
+ </div>
+
+ <section class="subjects-wrap" aria-labelledby="h-subj">
+  <h2 class="section-title" id="h-subj">Subjects</h2>
+  <ul class="subjects" id="subjects"></ul>
+ </section>
+
+ <details class="more">
+  <summary>Exams and progress</summary>
+  <div class="panels">
+  <section aria-labelledby="h-ex">
+   <h2 class="section-title" id="h-ex">Exam countdown <small>pick a date to set it</small></h2>
+   <div class="exams" id="exams"></div>
+  </section>
+  <section class="readiness" aria-labelledby="h-ready">
+   <h2 class="section-title" id="h-ready">Exam readiness</h2>
+   <div class="hd" aria-hidden="true"><span></span><span>CAT-1</span><span>CAT-2</span><span>FAT</span></div>
+   <div id="ready"></div>
+  </section>
+  </div>
+ <section class="heatwrap" aria-labelledby="h-heat">
+  <h2 class="section-title" id="h-heat">Study activity <small>last 18 weeks</small></h2>
+  <div class="heat" id="heat"></div>
+  <div class="legend" aria-hidden="true">Less <i></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More</div>
+ </section>
+
+ </details>
+
+ <p class="foot">Tap a module to open its next lesson. Ctrl+K or / searches everything. Progress stays in this browser. Not an official VIT site.</p>
+</main>
+
+<script>
+(function(){
+  document.body.insertBefore(sem2Bar(null,''),document.body.firstChild);
+  function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+  function doneSet(id){try{var s=JSON.parse(localStorage.getItem('sem2-'+id));return (s&&s.done)||{};}catch(e){return {};}}
+  var h=new Date().getHours();
+  document.getElementById('sub').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})+'. Six subjects in one place.';
+  document.getElementById('greet').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Anamol';
+
+  var all=0,tot=0,cards='',ready='',allLessons=[];
+  SEM2.forEach(function(s,si){
+    var idx=SEM2_INDEX[s.id]||{},mods=SEM2_MODS&&SEM2_MODS[s.id]||[],done=doneSet(s.id),d=0,t=0,first=null,cells='',port={c1:[0,0],c2:[0,0],f:[0,0]};
+    [1,2,3,4,5,6].forEach(function(n){
+      var list=idx[n]||[],k=0,next=null,title=(mods.filter(function(m){return m[0]===n;})[0]||[])[1]||('Module '+n);
+      list.forEach(function(l,j){allLessons.push([s,l[0]]);if(done[l[0]])k++;else if(!next)next=[l[0],l[1],j+1];});
+      d+=k;t+=list.length;
+      if(n<=2){port.c1[0]+=k;port.c1[1]+=list.length;}
+      if(n===3||n===4){port.c2[0]+=k;port.c2[1]+=list.length;}
+      if(n<=5){port.f[0]+=k;port.f[1]+=list.length;}
+      if(next&&!first)first=[n].concat(next);
+      var p=list.length?k/list.length:0,full=list.length&&k===list.length;
+      cells+='<a'+(full?' class="full"':'')+' href="'+esc(s.href+'#'+(full?'m'+n+'-practice':(next?next[0]:'overview')))+'" title="'+esc('Module '+n+': '+title+' ('+k+'/'+list.length+')')+'" aria-label="'+esc('Module '+n+', '+title+', '+k+' of '+list.length+' done')+'"><span class="g"><i style="height:'+(p*100).toFixed(1)+'%"></i></span>'+(n===6?'Papers':'M'+n)+'</a>';
+    });
+    all+=d;tot+=t;
+    var pc=t?Math.round(100*d/t):0;
+        // "Next up" names the first lesson not yet done, as "Module.lesson Title".
+    var nx=first?'<a class="nx" href="'+esc(s.href+'#'+first[1])+'"><b>'+first[0]+'.'+first[3]+'</b>'+esc(first[2])+'</a>':'<a class="nx" href="'+esc(s.href+'#m6-practice')+'">All lessons done. Try a mock paper.</a>';
+    // One list row per subject: mini cover, name and next lesson, gauges, percent.
+    cards+='<li class="sc" data-s="'+s.id+'" style="--c:'+s.color+'"><span class="ic" aria-hidden="true">'+s.icon+'</span><div><h3><a href="'+esc(s.href)+'">'+esc(s.name)+'</a></h3><span class="code">'+s.code+', '+d+' of '+t+' lessons</span>'+nx+'</div><div class="mods6">'+cells+'</div><span class="pc">'+pc+'%</span></li>';
+    function b(x){return '<i><b style="width:'+(x[1]?100*x[0]/x[1]:0)+'%"></b></i>';}
+    ready+='<div class="rr" style="--c:'+s.color+'" title="'+esc(s.name)+'"><span>'+s.short.replace('&','&amp;')+'</span><div class="bars">'+b(port.c1)+b(port.c2)+b(port.f)+'</div></div>';
+  });
+  document.getElementById('subjects').innerHTML=cards;
+  document.getElementById('ready').innerHTML=ready;
+  var pct=tot?all/tot:0;
+  document.getElementById('sDone').textContent=all+'/'+tot;
+  document.getElementById('pct').innerHTML=Math.round(pct*100)+'%<small>overall</small>';
+  setTimeout(function(){document.getElementById('ring').setAttribute('stroke-dasharray',(pct*314.16)+' 400');},80);
+  document.getElementById('sStreak').textContent=sem2Log.streak();
+  document.getElementById('sToday').textContent=sem2Log.get()[sem2Log.today()]||0;
+
+  // continue
+  var last=null;try{last=JSON.parse(localStorage.getItem('sem2-last'));}catch(e){}
+  var ls=last&&SEM2.filter(function(s){return s.id===last.s;})[0];
+  document.getElementById('cont').innerHTML=ls?'<a class="big" data-s="'+ls.id+'" href="'+esc(ls.href+'#'+last.id)+'"><span class="ic" aria-hidden="true">'+ls.icon+'</span><span><small>'+ls.short.replace('&','&amp;')+', last opened</small><b>'+esc(last.t)+'</b></span></a>':'<a class="big" data-s="dsa" href="dsa/index.html"><span class="ic" aria-hidden="true">'+SEM2[1].icon+'</span><span><small>Nothing opened yet</small><b>Start with any subject below</b></span></a>';
+  document.getElementById('rand').addEventListener('click',function(e){e.preventDefault();var p=allLessons[Math.floor(Math.random()*allLessons.length)];if(p)location.href=p[0].href+'#'+p[1];});
+
+  // exam countdown
+  var EX=[['cat1','CAT-1'],['cat2','CAT-2'],['fat','FAT']],dates={};
+  try{dates=JSON.parse(localStorage.getItem('sem2-exams'))||{};}catch(e){}
+  function drawEx(){document.getElementById('exams').innerHTML=EX.map(function(x){
+    var d=dates[x[0]],days=d?Math.ceil((new Date(d+'T09:00')-new Date())/864e5):null;
+    return '<label class="ex2'+(days!==null&&days<=7&&days>=0?' soon':'')+'"><b>'+(days===null?'-':days<0?'0':days)+'</b><span>'+x[1]+(days!==null&&days>=0?', days left':days<0?', over':'')+'</span><input type="date" data-k="'+x[0]+'" value="'+(d||'')+'" aria-label="'+x[1]+' date"></label>';}).join('');
+    document.querySelectorAll('#exams input').forEach(function(i){i.addEventListener('change',function(){dates[i.getAttribute('data-k')]=i.value;try{localStorage.setItem('sem2-exams',JSON.stringify(dates));}catch(e){}drawEx();});});}
+  drawEx();
+
+  // heatmap
+  var g=sem2Log.get(),hm='',d0=new Date();d0.setDate(d0.getDate()-d0.getDay()-7*17);
+  for(var i=0;i<126;i++){var x=new Date(d0);x.setDate(d0.getDate()+i);
+    var k=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'),v=g[k]||0;
+    var l=v===0?0:v<4?1:v<10?2:v<20?3:4;if(x>new Date())hm+='<i style="visibility:hidden"></i>';else hm+='<i data-l="'+l+'"'+(k===sem2Log.today()?' class="t"':'')+' title="'+k+': '+v+'"></i>';}
+  document.getElementById('heat').innerHTML=hm;
+})();
+</script>
+</body>
+</html>
