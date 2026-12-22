@@ -82,7 +82,7 @@ window.sem2Bar = function(current, root){
   root = root==null ? '../' : root;
   var h = '<a class="home" href="'+root+'index.html"><span class="logo" aria-hidden="true">S2</span><span class="ht">Study hub</span></a><nav class="subs" aria-label="Subjects">';
   SEM2.forEach(function(s){h += '<a href="'+root+s.href+'"'+(s.id===current?' aria-current="page"':'')+' title="'+s.code+' '+s.name+'" style="--c:'+s.color+'"><i aria-hidden="true"></i>'+s.short.replace('&','&amp;')+'</a>';});
-  h += '</nav><button type="button" class="ib" data-search-btn data-root="'+root+'" aria-label="Search all lessons" title="Search (Ctrl+K)"><span aria-hidden="true">⌕</span><span class="kb">Search</span></button>'+
+  h += '</nav><a class="ib" href="'+root+'practice.html"'+(current==='practice'?' aria-current="page"':'')+' title="Practice centre: mock tests, papers, flashcards"><span aria-hidden="true">✎</span><span class="kb">Practice</span></a><button type="button" class="ib" data-search-btn data-root="'+root+'" aria-label="Search all lessons" title="Search (Ctrl+K)"><span aria-hidden="true">⌕</span><span class="kb">Search</span></button>'+
        '<button type="button" class="ib" data-theme-btn title="Change theme"><span aria-hidden="true">◐</span><span class="kb" data-theme-name></span></button>';
   var bar = document.createElement('header'); bar.className='hubbar'; bar.innerHTML='<div class="hb-in">'+h+'</div>';
   bar.querySelector('[data-search-btn]').addEventListener('click',function(){sem2Search(root);});
