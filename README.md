@@ -69,6 +69,7 @@
 
 ### 💻 Code
 - **44 concepts and 101 exercises** in C basics, DSA in C and OOP in C++
+- **A real C/C++ compiler built into the page**: Clang 22 runs in your browser, so your code never leaves your device
 - Your code runs against hidden test cases, and failures say *why*
 - Multi-file projects (`main.c`, `stack.h`, `stack.c` …)
 - Live problem checker, smart autocomplete and an optional in-browser AI helper
@@ -156,7 +157,7 @@ The Practice centre has the same choice under **Syllabus → CAT-1 topics only**
 
 <img src="docs/readme/code-course.jpg" alt="Code lab: a DSA concept page with key points, an example and its output" width="100%">
 
-Each concept has a **Learn** page (key points, common mistakes, an example you can run) followed by exercises. Press **Submit** and your program runs against every hidden test case. If one fails, you see your output beside the expected output, and a short note when the difference has a known cause, like extra prompt text, wrong order or a lost decimal.
+Each concept has a **Learn** page (key points, common mistakes, an example you can run) followed by exercises. Press **Submit** and your program is compiled once, then run against every hidden test case. If one fails, you see your output beside the expected output, and a short note when the difference has a known cause, like extra prompt text, wrong order or a lost decimal.
 
 | Track | Concepts | Exercises |
 |:--|:-:|:-:|
@@ -167,6 +168,31 @@ Each concept has a **Learn** page (key points, common mistakes, an example you c
 | Projects | multi-file editor | |
 
 <img src="docs/readme/code-lab.jpg" alt="Code lab project editor with the live Problems panel catching four mistakes" width="100%">
+
+### A compiler inside the page
+
+There's no server involved. The Code lab ships with **Clang 22 and LLD, compiled to WebAssembly** (from the [YoWASP](https://yowasp.org) project), plus a small C++ exception runtime built for it.
+
+```mermaid
+flowchart LR
+    E["Your code<br/>main.c, stack.h, stack.c"] --> C["Clang 22 in a Web Worker<br/>C17 / C++17"]
+    C -->|WebAssembly program| R["Runner worker<br/>stdin, stdout, files"]
+    R --> O["Output and test results"]
+    C -->|errors| H["Plain-English help<br/>with line links"]
+```
+
+| | |
+|:--|:--|
+| **First run** | Downloads the compiler once (about 27 MB). After that it comes from your browser's cache, so later visits start in a second or two. |
+| **Speed** | A typical exercise compiles in about 0.1 to 0.3 s once the compiler has loaded. |
+| **C and C++** | C17 and C++17 with the full standard library, including `iostream`, `string`, `vector`, classes, templates and `try` / `catch`. |
+| **Safety checks** | Using a NULL pointer or going past the end of an array stops the program with an explanation, like a segmentation fault would. |
+| **Infinite loops** | Programs run in their own worker and are stopped after 5 seconds. |
+| **Files** | `fopen`, `fprintf`, `fscanf` and `fstream` work on an in-memory folder that also holds your project files. |
+| **Python** | `.py` files run with [Pyodide](https://pyodide.org), which downloads about 10 MB the first time. |
+| **Checked** | All 126 course programs give exactly the same output as gcc. |
+
+> One difference from Linux gcc: `long` is 32 bits here (as on Windows). Use `long long` for numbers above 2,147,483,647. The problem checker reminds you.
 
 **The editor helps while you type:**
 
@@ -206,8 +232,8 @@ Pick a theme from the button at the top right. Every page and every open tab fol
 
 - **No accounts and no sign-up.** The site asks for your first name once, just to greet you.
 - Progress, quiz answers, streaks, your name and theme are kept in your browser's local storage.
-- Nothing is sent anywhere except the code you choose to **Run**, which goes to the free [Wandbox](https://wandbox.org) compiler.
-- The AI helper runs entirely in your browser.
+- Nothing is sent anywhere. Your code is compiled and run **in your browser**.
+- The AI helper also runs entirely in your browser.
 
 Clearing your browser data resets your progress.
 
@@ -215,7 +241,7 @@ Clearing your browser data resets your progress.
 
 ## How it's built
 
-Plain HTML, CSS and JavaScript, with no framework and no build step. Netlify serves it as static files straight from this repo.
+Plain HTML, CSS and JavaScript, with no framework and no build step. Everything, including the compiler, runs in the browser. Netlify serves it as static files straight from this repo.
 
 ```mermaid
 flowchart TB
@@ -229,7 +255,7 @@ flowchart TB
     code --> cc["shared/codecourse.js<br/>concepts and exercises"]
     code --> cm["shared/cm-c.js, cm-cpp.js, cm-h.js<br/>autocomplete models"]
     code --> ai["shared/ai-worker.js<br/>in-browser AI (Web Worker)"]
-    code --> wb[("Wandbox API<br/>compiles and runs code")]
+    code --> cc["shared/cc/<br/>Clang 22 in WebAssembly, runner, Pyodide loader"]
 ```
 
 <details>
@@ -254,6 +280,8 @@ flowchart TB
 │   ├── cm-*.js             # autocomplete n-gram models
 │   ├── mistakes.js         # common student mistakes
 │   ├── ai-worker.js        # in-browser AI helper
+│   ├── cc/                 # in-browser compiler: cc.js, compile-worker.js,
+│   │                       #   run-worker.js, clang.js, core-*.bin, headers.bin
 │   ├── katex/              # maths rendering
 │   └── icon*.png, icon.svg # app icons
 └── docs/readme/            # images used in this README
@@ -274,7 +302,7 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-Opening `index.html` straight from disk mostly works too, but the AI helper and some browser features need a server.
+Opening `index.html` straight from disk mostly works too, but the compiler, the AI helper and some browser features need a server.
 
 ---
 
@@ -283,7 +311,8 @@ Opening `index.html` straight from disk mostly works too, but the AI helper and 
 - Maths rendering: [KaTeX](https://katex.org)
 - In-browser AI: [Transformers.js](https://huggingface.co/docs/transformers.js) with [Qwen2.5-Coder-0.5B-Instruct](https://huggingface.co/onnx-community/Qwen2.5-Coder-0.5B-Instruct)
 - Autocomplete and mistake data from Hugging Face datasets: [saad0510/c-codes-graded](https://huggingface.co/datasets/saad0510/c-codes-graded) and [insub/Code_Infilling_C_Cpp](https://huggingface.co/datasets/insub/Code_Infilling_C_Cpp)
-- Code compiling and running: [Wandbox](https://wandbox.org)
+- In-browser C/C++ compiler: [LLVM](https://llvm.org) Clang and LLD, built for WebAssembly by [YoWASP](https://yowasp.org) (ISC), with the C++ exception runtime from LLVM's libc++abi and libunwind (Apache 2.0 with LLVM exception)
+- In-browser Python: [Pyodide](https://pyodide.org)
 - Hosting: [Netlify](https://www.netlify.com)
 
 > **Note:** This is a personal study project, not official VIT material. It's built from course slides, syllabi and past papers. Always check exam scope and content against what your faculty gave you.

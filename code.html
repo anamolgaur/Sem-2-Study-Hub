@@ -136,6 +136,11 @@ kbd{font:12px var(--mono);border:1px solid var(--rule-strong);border-bottom-widt
 .chipb:hover{background:var(--hover)}.chipb[disabled]{opacity:.4;pointer-events:none}
 .mist{margin-top:10px;font-size:13.5px;border-left:3px solid var(--t2);padding:6px 12px;color:var(--muted)}
 .card h4{font-family:var(--head);font-size:14px;margin:14px 0 4px}
+.ccst{font:500 12px var(--mono);color:var(--faint);padding:4px 10px;border-radius:999px;border:1px solid var(--rule);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46ch}
+.ccst.w{color:var(--ink);border-color:color-mix(in srgb,#e0a030 60%,transparent);background:color-mix(in srgb,#e0a030 12%,transparent)}
+.ccst.ok{color:var(--ink);border-color:color-mix(in srgb,#2e9d5b 55%,transparent);background:color-mix(in srgb,#2e9d5b 12%,transparent)}
+.ccst.bad{color:var(--ink);border-color:var(--danger);white-space:normal}
+@media (max-width:640px){.ccst{order:9;flex-basis:100%;max-width:none;text-align:center}}
 </style>
 </head>
 <body>
@@ -150,6 +155,7 @@ kbd{font:12px var(--mono);border:1px solid var(--rule-strong);border-bottom-widt
   <section id="main"></section>
  </div>
 </main>
+<script src="shared/cc/cc.js"></script>
 <script src="shared/codecourse.js"></script>
 <script>
 document.body.insertBefore(sem2Bar('code',''),document.body.firstChild);
@@ -254,7 +260,7 @@ function render(){
 function renderMathSafe(el){if(window.renderMath)try{renderMath(el);}catch(e){}}
 function editorHTML(proj){
   return '<div class="tb"><button class="btn2" id="run">▶ Run</button>'+(proj?'':'<button class="btn2 pri" id="sub">✓ Submit</button>')+
-   '<span class="sp"></span><label class="ai" title="Next-token predictions from a model trained on your lessons plus C/C++ code from Hugging Face datasets"><input type="checkbox" id="aion"'+(S.ai?' checked':'')+'> Smart suggestions</label><button class="btn2" id="rst">Reset</button></div>'+
+   '<span class="ccst" id="ccst" title="C and C++ are compiled by Clang running inside your browser"></span><span class="sp"></span><label class="ai" title="Next-token predictions from a model trained on your lessons plus C/C++ code from Hugging Face datasets"><input type="checkbox" id="aion"'+(S.ai?' checked':'')+'> Smart suggestions</label><button class="btn2" id="rst">Reset</button></div>'+
    '<div class="tabs" id="tabs"></div>'+
    '<div class="edw"><div class="gut" id="gut"></div><div class="edc"><pre id="hlpre" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code editor"></textarea></div></div>'+
    '<div class="fileinfo" id="finfo"></div>'+
@@ -263,7 +269,7 @@ function editorHTML(proj){
    '<div id="help"></div><div id="res"></div>'+
    '<div class="aip" id="aip"><div class="pbar"><b id="aibar"></b></div><div class="hd"><b>✨ AI helper</b><span class="st" id="aist">Qwen2.5-Coder 0.5B from Hugging Face, running in your browser. First use downloads about 550 to 650 MB once.</span><span class="sp" style="flex:1"></span>'+
      '<button class="chipb" id="ai-load">Turn on</button><button class="chipb" data-ai="complete" disabled>Complete at cursor</button><button class="chipb" data-ai="explain" disabled>Explain my code</button>'+(proj?'':'<button class="chipb" data-ai="hint" disabled>Give me a hint</button>')+'<button class="chipb" data-ai="error" disabled>Explain the error</button></div><div class="bd" id="aiout"></div><div class="warnai" id="aiwarn" hidden>AI answers come from a small model and can be wrong. Check them against the lessons.</div></div>'+
-   '<p class="note">Code runs on the free Wandbox compiler (real gcc and Python) and needs internet. No account is needed. Don\'t put anything private in your code.</p>';
+   '<p class="note">Your code is compiled and run <b>inside this browser</b> by Clang 22 (C17 and C++17) compiled to WebAssembly. Nothing is sent to a server. The compiler downloads once (about 27 MB) and is then kept in your browser. Python uses Pyodide, which downloads about 10 MB the first time.</p>';
 }
 
 /* ---------- completion models ---------- */
@@ -399,6 +405,7 @@ function mountEditor(){
   $('aion').onchange=function(){S.ai=this.checked;save();ghost='';hideAC();paint();};
   $('rst').onclick=function(){if(!confirm('Replace this file with a fresh template?'))return;ta.value=S.tr==='play'?template(fileName):HEAD[CUR.lang];changed();};
   $('run').onclick=run;if($('sub'))$('sub').onclick=submit;
+  var cta=$('code');if(cta)cta.addEventListener('focus',function(){if(window.SEM2CC)SEM2CC.warm();},{once:true});if(window.SEM2CC)ccStatus(SEM2CC.state());
   ED={ta:ta,file:fileName,setErrors:function(e){errLines=e;paint();},
     jump:function(n){var l=ta.value.split('\n'),p=0;for(var i=0;i<n-1&&i<l.length;i++)p+=l[i].length+1;ta.focus();ta.selectionStart=ta.selectionEnd=p+(l[n-1]||'').search(/\S|$/);ta.scrollTop=Math.max(0,(n-4)*parseFloat(getComputedStyle(ta).lineHeight));paint();},
     insertAtCursor:function(t){var p=ta.selectionStart;ta.setRangeText(t,p,ta.selectionEnd,'end');changed();},setGhost:function(g){ghost=g;paint();}};
@@ -432,6 +439,7 @@ function lint(src,file){
       if(/^\s*;\s*$/.test(t.slice(q+1))&&!(km[1]==='while'&&/^\s*\}/.test(cl[i-1]||'')))add(n,'This semicolon ends the '+km[1]+' straight away, so the next line is not inside it.','e');}
     if(/\bgets\s*\(/.test(t))add(n,'gets() is unsafe and removed from C11. Use fgets(s, size, stdin).','e');
     if(/^\s*(int|void|float|double|char)\s+main\s*\(/.test(l)&&/^\s*void\s+main/.test(l))add(n,'main should return int: int main(void).');
+    if(/\blong\s+(?!long|double)(int\s+)?[A-Za-z_]/.test(t)&&!/\blong\s+long\b/.test(t)&&!probs.some(function(q){return /32 bits/.test(q[1]);})){add(n,'Here long is 32 bits (as on Windows), so it overflows above 2,147,483,647. For bigger numbers use long long with %lld.');}
     var nx=(cl[i+1]||'').trim();
     if(t&&nx&&/[\w)\]"']$/.test(t)&&!/\\$/.test(t)
       &&!/^(#|if\b|for\b|while\b|else\b|switch\b|do\b|case\b|default\b|class\b|struct\b|enum\b|union\b|template\b|namespace\b|typedef\s+struct|public\s*:|private\s*:|protected\s*:)/.test(t)
@@ -463,21 +471,53 @@ function renderProbs(p){var c=$('pcnt'),l=$('plist');if(!c)return;var e=p.filter
   l.innerHTML=p.length?p.map(function(x){return '<li data-ln="'+x[0]+'"><span class="ic">'+(x[2]==='e'?'⛔':'⚠️')+'</span><span class="l">line '+x[0]+'</span><span>'+esc(x[1])+'</span></li>';}).join(''):'<li style="cursor:default;color:var(--faint)"><span class="ic">✓</span><span>No problems found.</span></li>';
   l.querySelectorAll('[data-ln]').forEach(function(li){li.onclick=function(){ED.jump(+li.dataset.ln);};});}
 
-/* ---------- running code ---------- */
-var COMP={c:'gcc-head-c',cpp:'gcc-head',py:'cpython-head'},RES={};
-function comp(l){if(RES[l])return Promise.resolve(RES[l]);
-  return fetch('https://wandbox.org/api/list.json').then(function(r){return r.json();}).then(function(list){var want=l==='c'?'C':l==='cpp'?'C++':'Python';
-    var c=list.filter(function(x){return x.language===want&&/^(gcc|cpython)-\d/.test(x.name);}).sort(function(a,b){return b.name.localeCompare(a.name,undefined,{numeric:true});})[0]||list.filter(function(x){return x.language===want&&/^(gcc|cpython)/.test(x.name);})[0];
-    return RES[l]=c?c.name:COMP[l];}).catch(function(){return COMP[l];});}
-function mainFile(){var f=S.proj.files.filter(function(f){return !f.off&&kindOf(f.n)!=='h'&&/\bmain\s*\(|__main__|^[^d]/m.test(f.c)&&(/\bmain\s*\(/.test(f.c)||kindOf(f.n)==='py');});return f.filter(function(x){return /^main\./.test(x.n);})[0]||f[0]||S.proj.files[S.proj.act];}
-function exec(stdin){var code,lang,codes=[],raw=[];
-  if(S.tr==='play'){var mf=mainFile();code=mf.c;lang=langOf(mf.n);S.proj.files.forEach(function(f){if(f===mf||f.off)return;codes.push({file:f.n,code:f.c});var k=kindOf(f.n);if((k==='c'&&lang==='c')||(k==='cpp'&&lang==='cpp'))raw.push(f.n);});}
-  else{code=ED.ta.value;lang=CUR.lang;}
-  if(lang==='c')raw.push('-lm');if(lang==='cpp')raw.push('-std=c++17');
-  return comp(lang).then(function(cn){return fetch('https://wandbox.org/api/compile.json',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({code:code,codes:codes,compiler:cn,stdin:stdin,'compiler-option-raw':raw.join('\n')})}).then(function(r){return r.json();});});}
+/* ---------- running code (in the browser, see shared/cc/cc.js) ---------- */
+function mainFile(){var f=S.proj.files.filter(function(f){return !f.off&&kindOf(f.n)!=='h'&&(/\bmain\s*\(/.test(f.c)||kindOf(f.n)==='py');});return f.filter(function(x){return /^main\./.test(x.n);})[0]||f[0]||S.proj.files[S.proj.act];}
+function job(stdin){var o={stdin:stdin,files:{},sources:[],timeout:5000};
+  if(S.tr==='play'){var mf=mainFile();o.lang=langOf(mf.n);o.main=mf.n;
+    S.proj.files.forEach(function(f){if(f.off&&f!==mf)return;o.files[f.n]=f.c;var k=kindOf(f.n);if(f===mf||(k==='c'&&o.lang==='c')||(k==='cpp'&&o.lang==='cpp'))o.sources.push(f.n);});
+    o.sources.sort(function(x,y){return x===mf.n?-1:y===mf.n?1:0;});}
+  else{o.lang=CUR.lang;o.main='main.'+(o.lang==='py'?'py':o.lang);o.files[o.main]=ED.ta.value;o.sources=[o.main];}
+  o.onStatus=function(t){if(t)$('out').textContent=t;};
+  return o;}
+var LIVE=null;
+function exec(stdin,live){var o=job(stdin);
+  if(live){var first=true;LIVE=function(t,e){if(first){$('out').innerHTML='';first=false;}var out=$('out');if(t)out.appendChild(document.createTextNode(t));if(e){var sp=document.createElement('span');sp.className='err';sp.textContent=e;out.appendChild(sp);}};}
+  return SEM2CC.run(o,live?function(t,e){if(LIVE)LIVE(t,e);}:null).then(function(j){LIVE=null;return j;});}
+function ccStatus(st){var el=$('ccst');if(!el)return;var t='',c='';
+  if(st.phase==='idle'){t='Compiler: loads on first run';}
+  else if(st.phase==='starting'){t='Compiler: starting…';c='w';}
+  else if(st.phase==='download'){t='Compiler '+(st.total?Math.round(100*st.done/st.total):0)+'% · '+(st.done/1048576).toFixed(0)+' of '+(st.total/1048576).toFixed(0)+' MB (one time)';c='w';}
+  else if(st.phase==='prepare'||st.phase==='warm'){t='Compiler: getting ready…';c='w';}
+  else if(st.phase==='ready'){t='✓ Compiler ready, runs in your browser';c='ok';}
+  else if(st.phase==='error'){t='Compiler error: '+st.error;c='bad';}
+  el.textContent=t;el.className='ccst '+c;}
+if(window.SEM2CC)SEM2CC.onState(function(st){ccStatus(st);});
 function normOut(t){return String(t||'').replace(/\r/g,'').trim().split('\n').map(function(l){return l.replace(/\s+$/,'').replace(/[ \t]+/g,' ');}).join('\n');}
 var EXPLAIN=[
+ [/expected .;. (after|at end of|after return|after do\/while|after expression|after top level)/,'A semicolon is missing at the end of this statement. Add <code>;</code> where the caret (^) points.'],
+ [/use of undeclared identifier .(cout|cin|endl|string|vector)./,'This name lives in the std namespace. Add <code>using namespace std;</code> after the includes, or write <code>std::cout</code>.'],
+ [/use of undeclared identifier/,'You used a name the compiler has not seen. Check the spelling and case, declare the variable first, or add the right <code>#include</code>.'],
+ [/call to undeclared (library )?function/,'You called a function before declaring it. Add its header (<code>stdio.h</code>, <code>stdlib.h</code>, <code>string.h</code>, <code>math.h</code>) or write a prototype above <code>main</code>.'],
+ [/format specifies type '\w+ \*' but the argument has type '\w+'/,'scanf needs the address of the variable: write <code>&amp;x</code>, not <code>x</code>.'],
+ [/format specifies type/,'The printf/scanf format does not match the variable type: %d int, %ld long, %f float (printf also double), %lf double in scanf, %c char, %s string.'],
+ [/non-void function does not return a value/,'A function that should return a value can finish without return. Add a return on every path.'],
+ [/expected .\}./,'A <code>{</code> is never closed. Count your braces; each block needs a matching <code>}</code>.'],
+ [/expected expression/,'Something is missing where a value should be, for example an extra comma, an empty bracket, or an operator with nothing after it.'],
+ [/expression is not assignable/,'The left side of = must be a variable you can assign to.'],
+ [/subscripted value is not an array/,'You used [ ] on something that is not an array or pointer.'],
+ [/is a private member of|is a protected member of/,'You accessed a private (or protected) member from outside the class. Use a public method, or make the function a friend.'],
+ [/abstract class/,'You created an object of an abstract class. Override every pure virtual function in the derived class.'],
+ [/no viable conversion|cannot initialize|incompatible pointer types|incompatible integer to pointer/,'You assigned or passed a value of the wrong type. Check both sides.'],
+ [/'[\w.\/]+' file not found/,'An #include file cannot be found. Check the name; project headers use quotes: #include "stack.h".'],
+ [/undefined symbol: (__main_argc_argv|main)\b/,'The linker found no main(). Every program needs exactly one main function.'],
+ [/undefined symbol:/,'A function is declared but its body is missing at link time. Define it, or add its .c/.cpp file to the project.'],
+ [/duplicate symbol:/,'The same function or global is defined in two files. Keep the definition in one source file and only declare it in the header (use extern for variables).'],
+ [/memory access out of bounds/,'Segmentation fault: the program touched memory it does not own. Usual causes: index out of range, a NULL or uninitialised pointer, missing & in scanf, or recursion without a base case.'],
+ [/division by zero/,'Division (or %) by zero happened while running.'],
+ [/Stack overflow/,'The recursion went too deep. Check that every recursive call moves towards the base case.'],
+ [/never caught/,'A <code>throw</code> ran with no matching <code>catch</code>. Put the code that can throw inside <code>try { ... }</code> and catch the type you throw, for example <code>catch (const exception&amp; e)</code>.'],
+ [/Stopped: the program used a NULL/,'Usual causes: following a NULL pointer (an empty list, or a node that was never allocated), an array index outside 0 to size-1, a failed assert, or a throw without a matching catch.'],
  [/expected .;. (?:before|at end)|expected .,. or .;. before/,'A statement is missing its semicolon. Add <code>;</code> at the end of the line <b>before</b> the one shown (the compiler only notices on the next line).'],
  [/was not declared in this scope|undeclared \(first use|undeclared identifier/,'You used a name the compiler has not seen. Check the spelling and case, declare the variable first, or add the right <code>#include</code>.'],
  [/implicit declaration of function/,'You called a function before declaring it. Add its header (<code>stdio.h</code>, <code>stdlib.h</code>, <code>string.h</code>) or write a prototype above <code>main</code>.'],
@@ -526,14 +566,14 @@ function similarMistake(code){if(CUR.lang!=='c'||!window.SEM2_MISTAKES)return ''
   SEM2_MISTAKES.forEach(function(m,i){if(!m._s)m._s=shingles(m[0]);var inter=0,bk=Object.keys(m._s);ak.forEach(function(k){if(m._s[k])inter++;});var j=inter/(ak.length+bk.length-inter);if(j>best){best=j;bi=i;}});
   if(best<.42)return '';var m=SEM2_MISTAKES[bi];
   return '<div class="mist"><b>Similar mistake seen before</b> ('+Math.round(best*100)+'% similar code in a dataset of graded student programs): '+esc(m[1])+'</div>';}
-function show(j){var h='';if(j.compiler_error)h+='<span class="err">'+esc(j.compiler_error.replace(/prog\.\w+:/g,'line '))+'</span>\n';
+function show(j){var h='';if(j.compiler_error)h+='<span class="err">'+esc(j.compiler_error)+'</span>\n';
   if(j.program_output)h+=esc(j.program_output);if(j.program_error)h+='<span class="err">'+esc(j.program_error)+'</span>';
   if(j.status&&j.status!=='0')h+='\n<span class="err">[exit code '+esc(j.status)+']</span>';if(j.signal)h+='\n<span class="err">['+esc(j.signal)+']</span>';
   $('out').innerHTML=h||'<span style="color:var(--faint)">(no output)</span>';}
 function busy(b){['run','sub'].forEach(function(i){var e=$(i);if(e)e.disabled=b;});}
-function run(){var code=ED.ta.value,t0=Date.now();$('out').textContent='Compiling and running…';$('res').innerHTML='';busy(true);loadMist(function(){});
-  exec($('stdin').value).then(function(j){show(j);helpFor(j,code);$('tm').textContent=((Date.now()-t0)/1000).toFixed(1)+' s';if(window.sem2Log)sem2Log.add(1);})
-  .catch(function(){$('out').innerHTML='<span class="err">Could not reach the compiler. Check your internet connection and try again.</span>';}).then(function(){busy(false);});}
+function run(){var code=ED.ta.value,t0=Date.now();$('out').textContent=SEM2CC.state().phase==='ready'?'Compiling…':'Starting the compiler (the first run takes longer)…';$('res').innerHTML='';busy(true);loadMist(function(){});
+  exec($('stdin').value,true).then(function(j){show(j);helpFor(j,code);$('tm').textContent=(j.cached?'':'compile '+((j.compileMs||0)/1000).toFixed(1)+' s · ')+'run '+((j.runMs||0)/1000).toFixed(2)+' s';if(window.sem2Log)sem2Log.add(1);})
+  .catch(function(e){$('out').innerHTML='<span class="err">The compiler could not start: '+esc(String(e&&e.message||e))+'. Reload the page and try again.</span>';}).then(function(){busy(false);});}
 /* Why is my output wrong? Compare it with the expected output and say what kind of difference it is. */
 function diagnose(got,exp,inp){got=String(got||'');exp=String(exp||'');var g=normOut(got),e=normOut(exp);
   if(!g)return 'Your program printed nothing. Check that you print the answer, and that the program does not stop early.';
@@ -548,13 +588,13 @@ function diagnose(got,exp,inp){got=String(got||'');exp=String(exp||'');var g=nor
   if(gn.length&&en.length&&gn.length<en.length)return 'You printed fewer values than expected. Does your loop stop too early, or skip the last item?';
   if(gn.length>en.length)return 'You printed more values than expected. Does your loop run one time too many?';
   return 'The output differs. Run the failing input yourself and trace the program by hand, writing down each variable after every step.';}
-function submit(){var code=ED.ta.value,T=CUR.tests,res=[],i=0;$('res').innerHTML='<div class="banner" style="border:1px solid var(--rule-strong)">Running test 1 of '+T.length+'…</div>';busy(true);loadMist(function(){});
+function submit(){var code=ED.ta.value,T=CUR.tests,res=[],i=0;$('res').innerHTML='<div class="banner" style="border:1px solid var(--rule-strong)">'+(SEM2CC.state().phase==='ready'?'Compiling…':'Starting the compiler (the first run takes longer)…')+'</div>';busy(true);loadMist(function(){});
   function nextT(){if(i>=T.length)return finish();$('res').firstChild.textContent='Running test '+(i+1)+' of '+T.length+'…';
-    exec(T[i][0]).then(function(j){res.push(j);if(i===0){show(j);helpFor(j,code);}if(j.compiler_error&&/error/.test(j.compiler_error)){return finish();}i++;nextT();})
-    .catch(function(){$('res').innerHTML='<div class="banner fail">Could not reach the compiler. Check your internet connection.</div>';busy(false);});}
+    exec(T[i][0]).then(function(j){res.push(j);if(i===0){show(j);helpFor(j,code);}if(SEM2CC.hasErrors(j.compiler_error)){return finish();}i++;nextT();})
+    .catch(function(e){$('res').innerHTML='<div class="banner fail">The compiler could not start: '+esc(String(e&&e.message||e))+'</div>';busy(false);});}
   function finish(){busy(false);var pass=0,h='',why='';
-    T.forEach(function(t,k){var j=res[k];var ok=j&&!(/error/.test(j.compiler_error||''))&&normOut(j.program_output)===normOut(t[1]);if(ok)pass++;
-      if(!ok&&j&&!why&&!/error/.test(j.compiler_error||''))why=diagnose(j.program_output,t[1],t[0]);
+    T.forEach(function(t,k){var j=res[k];var ok=j&&!SEM2CC.hasErrors(j.compiler_error)&&normOut(j.program_output)===normOut(t[1]);if(ok)pass++;
+      if(!ok&&j&&!why&&!SEM2CC.hasErrors(j.compiler_error))why=diagnose(j.program_output,t[1],t[0]);
       h+='<div class="tcase '+(ok?'pass':'fail')+'"><b>Test '+(k+1)+': '+(ok?'passed ✓':j?'failed ✗':'not run')+'</b>'+(ok?'':'<div class="cols"><div><small>Input</small><pre>'+esc(t[0])+'</pre></div><div><small>Expected</small><pre>'+esc(t[1])+'</pre></div><div><small>Your output</small><pre>'+esc(j?(j.program_output||j.compiler_error||''):'')+'</pre></div></div>')+'</div>';});
     var all=pass===T.length;
     if(all){S.done[CUR.key]=1;save();side();if(window.sem2Log)sem2Log.add(3);}else CUR.fails++;
