@@ -18,13 +18,22 @@ window.SEM2 = [
 window.SEM2_THEMES = [['maroon','Maroon'],['amoled','AMOLED'],['white','White'],['cream','Cream']];
 window.sem2Theme = function(set){
   var el=document.documentElement;
-  if(set){el.setAttribute('data-theme',set);try{localStorage.setItem('sem2-theme',set)}catch(e){}return set;}
+  function ok(t){return SEM2_THEMES.some(function(x){return x[0]===t;});}
+  if(set){el.setAttribute('data-theme',set);
+    try{localStorage.setItem('sem2-theme',set);}catch(e){}
+    try{document.cookie='sem2-theme='+set+';path=/;max-age=31536000;SameSite=Lax';}catch(e){}
+    try{document.querySelectorAll('[data-theme-name]').forEach(function(n){n.textContent=(SEM2_THEMES.filter(function(x){return x[0]===set;})[0]||[])[1]||'';});}catch(e){}
+    return set;}
   var t=null;try{t=localStorage.getItem('sem2-theme');}catch(e){}
+  if(!t){var m=(document.cookie||'').match(/(?:^|; )sem2-theme=(\w+)/);if(m)t=m[1];}
   if(t==='dark')t='amoled'; else if(t==='light')t='white';
-  if(!SEM2_THEMES.some(function(x){return x[0]===t;}))t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'white':'maroon';
+  if(!ok(t))t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'white':'maroon';
   el.setAttribute('data-theme',t);return t;
 };
 sem2Theme();
+/* Keep every open tab on the same theme. */
+window.addEventListener('storage',function(e){if(e.key==='sem2-theme'&&e.newValue)sem2Theme(e.newValue);});
+window.addEventListener('pageshow',function(){sem2Theme();});
 
 /* Activity log shared by every page: {"2026-12-18": 3, ...}. Used for the streak and heatmap. */
 window.sem2Log = {
@@ -80,9 +89,9 @@ document.addEventListener('keydown',function(e){
 /* Top bar used on every page: home, subject pills, search and the theme button. */
 window.sem2Bar = function(current, root){
   root = root==null ? '../' : root;
-  var h = '<a class="home" href="'+root+'index.html"><span class="logo" aria-hidden="true">S2</span><span class="ht">Study hub</span></a><nav class="subs" aria-label="Subjects">';
+  var h = '<a class="home" href="'+root+'index.html"><img class="logo" src="'+root+'shared/icon.svg" alt="" width="28" height="28"><span class="ht">Study hub</span></a><nav class="subs" aria-label="Subjects">';
   SEM2.forEach(function(s){h += '<a href="'+root+s.href+'"'+(s.id===current?' aria-current="page"':'')+' title="'+s.code+' '+s.name+'" style="--c:'+s.color+'"><i aria-hidden="true"></i>'+s.short.replace('&','&amp;')+'</a>';});
-  h += '</nav><a class="ib" href="'+root+'practice.html"'+(current==='practice'?' aria-current="page"':'')+' title="Practice centre: mock tests, papers, flashcards"><span aria-hidden="true">✎</span><span class="kb">Practice</span></a><button type="button" class="ib" data-search-btn data-root="'+root+'" aria-label="Search all lessons" title="Search (Ctrl+K)"><span aria-hidden="true">⌕</span><span class="kb">Search</span></button>'+
+  h += '</nav><a class="ib" href="'+root+'practice.html"'+(current==='practice'?' aria-current="page"':'')+' title="Practice centre: mock tests, papers, flashcards"><span aria-hidden="true">✎</span><span class="kb">Practice</span></a><a class="ib" href="'+root+'code.html"'+(current==='code'?' aria-current="page"':'')+' title="Code lab: write and run C, C++ and Python"><span aria-hidden="true">&lt;/&gt;</span><span class="kb">Code</span></a><button type="button" class="ib" data-search-btn data-root="'+root+'" aria-label="Search all lessons" title="Search (Ctrl+K)"><span aria-hidden="true">⌕</span><span class="kb">Search</span></button>'+
        '<button type="button" class="ib" data-theme-btn title="Change theme"><span aria-hidden="true">◐</span><span class="kb" data-theme-name></span></button>';
   var bar = document.createElement('header'); bar.className='hubbar'; bar.innerHTML='<div class="hb-in">'+h+'</div>';
   bar.querySelector('[data-search-btn]').addEventListener('click',function(){sem2Search(root);});
@@ -90,11 +99,26 @@ window.sem2Bar = function(current, root){
   var tb=bar.querySelector('[data-theme-btn]');
   function label(){var cur=document.documentElement.getAttribute('data-theme'),n=(SEM2_THEMES.filter(function(x){return x[0]===cur;})[0]||SEM2_THEMES[0])[1];
     tb.querySelector('[data-theme-name]').textContent=n;tb.setAttribute('aria-label','Theme: '+n+'. Change theme');}
-  tb.addEventListener('click',function(){
-    var cur=document.documentElement.getAttribute('data-theme'),i=SEM2_THEMES.map(function(x){return x[0];}).indexOf(cur);
-    sem2Theme(SEM2_THEMES[(i+1)%SEM2_THEMES.length][0]);label();
+  tb.setAttribute('aria-haspopup','true');
+  tb.addEventListener('click',function(ev){
+    ev.stopPropagation();var open=document.querySelector('.thm-menu');if(open){open.remove();return;}
+    var cur=document.documentElement.getAttribute('data-theme'),m=document.createElement('div');m.className='thm-menu';m.setAttribute('role','menu');
+    m.innerHTML=SEM2_THEMES.map(function(x){return '<button role="menuitemradio" aria-checked="'+(x[0]===cur)+'" data-t="'+x[0]+'"><i class="sw sw-'+x[0]+'"></i>'+x[1]+'</button>';}).join('');
+    var r=tb.getBoundingClientRect();m.style.top=(r.bottom+6)+'px';m.style.right=Math.max(8,innerWidth-r.right)+'px';
+    document.body.appendChild(m);
+    m.addEventListener('click',function(e){var b=e.target.closest('[data-t]');if(!b)return;sem2Theme(b.getAttribute('data-t'));label();m.remove();});
+    setTimeout(function(){document.addEventListener('click',function c(){m.remove();document.removeEventListener('click',c);});},0);
   });
   label();
   var a=bar.querySelector('.subs [aria-current]');if(a)setTimeout(function(){try{a.scrollIntoView({inline:'center',block:'nearest'});}catch(e){}},50);
   return bar;
+};
+
+/* Name, kept only in this browser (no accounts). */
+window.sem2Name=function(){try{return localStorage.getItem('sem2-name')||'';}catch(e){return '';}};
+window.sem2AskName=function(done){
+  var d=document.createElement('div');d.className='namebox';
+  d.innerHTML='<form role="dialog" aria-modal="true" aria-labelledby="nm-t"><div class="nm-ic" aria-hidden="true"></div><h2 id="nm-t">Welcome to your study hub</h2><p>What should we call you? Your name stays on this device only.</p><input name="n" maxlength="30" autocomplete="given-name" placeholder="Your first name" required value="'+(sem2Name().replace(/"/g,'&quot;'))+'"><button type="submit">Let\'s go</button></form>';
+  document.body.appendChild(d);var i=d.querySelector('input');setTimeout(function(){i.focus();},50);
+  d.querySelector('form').onsubmit=function(e){e.preventDefault();var v=i.value.trim().slice(0,30);if(!v)return;try{localStorage.setItem('sem2-name',v);}catch(x){}d.remove();if(done)done(v);};
 };

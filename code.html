@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Code lab · Sem 2 study hub</title>
+<link rel="icon" href="shared/icon.svg" type="image/svg+xml">
+<link rel="icon" href="shared/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="shared/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6e1222">
+<link rel="stylesheet" href="shared/katex/katex.min.css">
+<link rel="stylesheet" href="shared/engine.css">
+<script src="shared/subjects.js"></script>
+<script src="shared/hl.js"></script>
+<style>
+.cl{max-width:1320px;margin:0 auto;padding:18px 16px 90px;color:var(--ink)}
+.cl-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.cl h1{font-family:var(--head);font-size:clamp(24px,4.4vw,36px);margin:2px 0 2px;letter-spacing:-.02em}
+.cl .lead{color:var(--muted);margin:0;max-width:62ch;font-size:15px}
+.tracks{display:flex;gap:6px;background:var(--raised);border:1px solid var(--rule);border-radius:12px;padding:4px}
+.tracks button{all:unset;cursor:pointer;padding:8px 14px;border-radius:9px;font-size:14px;font-weight:600;color:var(--muted);transition:background .2s,color .2s}
+.tracks button[aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+.lay{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.lay{grid-template-columns:1fr}}
+.side{position:sticky;top:64px;border:1px solid var(--rule);border-radius:14px;background:var(--raised);padding:10px;max-height:calc(100vh - 84px);overflow:auto}
+@media(max-width:900px){.side{position:static;max-height:none}.side.collapsed .clist{display:none}}
+.side .prog{padding:6px 8px 10px;font-size:12.5px;color:var(--muted)}
+.side .prog .pb{height:6px;border-radius:3px;background:var(--rule);margin-top:6px;overflow:hidden}
+.side .prog .pb b{display:block;height:100%;background:var(--accent);transition:width .5s}
+.side .tog{display:none}.side .curname{display:none}
+@media(max-width:900px){.side .tog{display:block;all:unset;cursor:pointer;font-size:13px;color:var(--muted);padding:4px 8px}}
+.cg{margin:2px 0}
+.cg>button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:9px;font-size:14px;font-weight:600}
+.cg>button:hover{background:var(--hover)}
+.cg>button .dots{margin-left:auto;display:flex;gap:3px}
+.cg>button .dots i{width:7px;height:7px;border-radius:50%;background:var(--rule-strong)}
+.cg>button .dots i.ok{background:#2e9d5b}
+.cg .steps{display:none;padding:2px 0 6px 12px}
+.cg.open .steps{display:block}
+.cg .steps button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:8px;width:100%;padding:6px 10px;border-radius:8px;font-size:13.5px;color:var(--muted)}
+.cg .steps button:hover{background:var(--hover);color:var(--ink)}
+.cg .steps button[aria-current=true]{background:var(--accent-soft);color:var(--ink);font-weight:600}
+.cg .steps .ok{color:#2e9d5b;margin-left:auto}
+.card{border:1px solid var(--rule);border-radius:14px;background:var(--raised);padding:16px 18px;margin-bottom:14px;animation:rise .3s ease}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.card h2{font-family:var(--head);font-size:20px;margin:0 0 8px}
+.card .crumb{font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.card p,.card li{font-size:15px;line-height:1.6}
+.card code{font-family:var(--mono);background:var(--field);padding:1px 5px;border-radius:4px;font-size:13px}
+.card pre{margin:10px 0}.card pre code{padding:0;background:none;font-size:inherit}
+.lay>*{min-width:0}
+@media(max-width:900px){.tracks{width:100%;overflow-x:auto}.tracks button{white-space:nowrap;flex:1;text-align:center;padding:8px 10px}.cl-head>div:first-child{width:100%}}
+.navrow{display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap}
+.btn2{all:unset;cursor:pointer;border:1px solid var(--rule-strong);border-radius:9px;padding:8px 14px;font-size:14px;transition:background .15s,transform .1s;white-space:nowrap}
+.btn2:hover{background:var(--hover)}.btn2:active{transform:scale(.97)}
+.btn2.pri{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:600}
+.btn2.pri:hover{filter:brightness(1.08)}
+.btn2[disabled]{opacity:.45;pointer-events:none}
+.tb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.tb select{background:var(--field);color:var(--ink);border:1px solid var(--rule-strong);border-radius:9px;padding:8px;font:inherit;font-size:14px}
+.tb .sp{flex:1}
+.tb .ai{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);cursor:pointer}
+/* editor */
+.edw{position:relative;display:flex;border:1px solid var(--rule-strong);border-radius:12px;overflow:hidden;background:var(--field);font:14px/1.6 var(--mono)}
+.edw:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.gut{padding:12px 0;min-width:3em;text-align:right;color:var(--faint);user-select:none;background:var(--spine);border-right:1px solid var(--rule);overflow:hidden}
+.gut div{padding:0 8px;height:1.6em}
+.gut div.err{background:color-mix(in srgb,var(--danger) 25%,transparent);color:var(--ink)}
+.edc{position:relative;flex:1;min-width:0}
+.edc pre,.edc textarea{margin:0;padding:12px;border:0;font:inherit;line-height:inherit;tab-size:4;white-space:pre;word-wrap:normal;box-sizing:border-box;width:100%;min-height:360px;letter-spacing:0}
+.edc pre{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:transparent;border-radius:0;color:var(--ink)}
+.edc textarea{position:relative;display:block;resize:vertical;outline:0;background:transparent;color:transparent;caret-color:var(--ink);overflow:auto}
+.edc textarea::selection{background:color-mix(in srgb,var(--accent) 30%,transparent);color:transparent}
+.ghost{color:var(--faint);opacity:.75}
+@media(max-width:600px){.edw{font-size:13px}.edc pre,.edc textarea{min-height:280px}}
+.ac{position:absolute;z-index:20;min-width:180px;max-width:300px;background:var(--raised);border:1px solid var(--rule-strong);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:4px;font:13px var(--mono)}
+.ac div{padding:5px 9px;border-radius:7px;cursor:pointer;display:flex;justify-content:space-between;gap:10px}
+.ac div small{color:var(--faint);font-family:var(--ui)}
+.ac div.sel{background:var(--accent);color:var(--on-accent)}.ac div.sel small{color:inherit}
+.io{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;margin-top:12px}
+@media(max-width:700px){.io{grid-template-columns:1fr}}
+.io .lbl{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);display:flex;justify-content:space-between}
+.io textarea,.out{width:100%;box-sizing:border-box;min-height:120px;margin-top:6px;border:1px solid var(--rule-strong);border-radius:10px;background:var(--field);color:var(--ink);padding:10px;font:13.5px/1.5 var(--mono);white-space:pre-wrap;overflow:auto}
+.out .err{color:var(--danger)}
+.tests{display:grid;gap:8px;margin-top:12px}
+.tcase{border:1px solid var(--rule);border-radius:10px;padding:10px 12px;font-size:14px;animation:rise .25s ease}
+.tcase.pass{border-color:#2e9d5b;background:rgba(46,157,91,.08)}
+.tcase.fail{border-color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,transparent)}
+.tcase pre{margin:6px 0 0;font-size:12.5px;padding:8px 10px}
+.tcase .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.tcase .cols{grid-template-columns:1fr}}
+.banner{margin-top:12px;padding:12px 14px;border-radius:12px;font-weight:600;animation:rise .3s ease}
+.banner.pass{background:rgba(46,157,91,.16);border:1px solid #2e9d5b}
+.banner.fail{background:color-mix(in srgb,var(--danger) 12%,transparent);border:1px solid var(--danger)}
+.help{margin-top:12px;border:1px solid var(--rule-strong);border-left:4px solid var(--accent);border-radius:10px;padding:10px 14px;font-size:14px}
+.help b{font-family:var(--head)}
+.help li{margin:4px 0}
+.help .jl{font-family:var(--mono);cursor:pointer;text-decoration:underline}
+.note{font-size:12.5px;color:var(--faint);margin-top:14px}
+kbd{font:12px var(--mono);border:1px solid var(--rule-strong);border-bottom-width:2px;border-radius:5px;padding:0 5px}
+</style>
+</head>
+<body>
+<main class="cl">
+ <div class="cl-head">
+  <div><p style="color:var(--muted);font-size:13px;margin:0">Code lab</p><h1>Learn by writing code</h1>
+  <p class="lead">Every DSA and OOP concept as a short coding course: read the idea, run the example, then solve exercises that are checked against hidden test cases.</p></div>
+  <div class="tracks" role="group" aria-label="Track"><button data-tr="dsa">DSA in C</button><button data-tr="oop">OOP in C++</button><button data-tr="prob">Problems</button><button data-tr="play">Playground</button></div>
+ </div>
+ <div class="lay">
+  <aside class="side" id="side"></aside>
+  <section id="main"></section>
+ </div>
+</main>
+<script src="shared/codecourse.js"></script>
+<script src="shared/codemodel.js"></script>
+<script>
+document.body.insertBefore(sem2Bar('code',''),document.body.firstChild);
+var $=function(i){return document.getElementById(i);};
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+var HEAD={c:'#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n',cpp:'#include <iostream>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}\n',py:'# write your solution here\n'};
+var P=[
+ {id:'free',grp:'Playground',t:'Free playground',d:'Write anything you like. Nothing is checked.',in:'',out:null},
+ {id:'rev',grp:'Arrays and recursion',t:'Reverse an array',d:'Read <code>n</code>, then <code>n</code> integers. Print them in reverse order, separated by spaces.',in:'5\n1 2 3 4 5',out:'5 4 3 2 1'},
+ {id:'fact',grp:'Arrays and recursion',t:'Factorial (recursion)',d:'Read <code>n</code> and print <code>n!</code> using a recursive function.',in:'5',out:'120'},
+ {id:'fib',grp:'Arrays and recursion',t:'First n Fibonacci numbers',d:'Read <code>n</code> and print the first <code>n</code> Fibonacci numbers starting from 0.',in:'7',out:'0 1 1 2 3 5 8'},
+ {id:'gcd',grp:'Arrays and recursion',t:'GCD (Euclid)',d:'Read two integers and print their GCD.',in:'48 18',out:'6'},
+ {id:'bin',grp:'Arrays and recursion',t:'Decimal to binary',d:'Read a positive integer and print it in binary. Bonus: use a stack.',in:'13',out:'1101'},
+ {id:'vow',grp:'Strings and pointers',t:'Count vowels',d:'Read one lowercase word and print how many vowels it has.',in:'programming',out:'3'},
+ {id:'pal',grp:'Strings and pointers',t:'Palindrome check',d:'Read a word and print <code>Yes</code> if it is a palindrome, else <code>No</code>. Use two pointers.',in:'racecar',out:'Yes'},
+ {id:'brk',grp:'Stacks and queues',t:'Balanced brackets',d:'Read a string of brackets <code>()[]{}</code>. Print <code>Balanced</code> or <code>Not balanced</code> using a stack.',in:'{[()]}',out:'Balanced'},
+ {id:'i2p',grp:'Stacks and queues',t:'Infix to postfix',d:'Read an infix expression with single-letter operands and <code>+ - * / ( )</code>. Print the postfix form with no spaces.',in:'A+B*(C-D)/E',out:'ABCD-*E/+'},
+ {id:'pev',grp:'Stacks and queues',t:'Evaluate postfix',d:'Read a space-separated postfix expression of integers and <code>+ - * /</code> (integer division). Print its value.',in:'6 2 3 + - 3 8 2 / + *',out:'7'},
+ {id:'cq',grp:'Stacks and queues',t:'Circular queue',d:'A circular queue of size 3. Read commands until <code>end</code>: <code>e x</code> enqueues x (print <code>Overflow</code> if full), <code>d</code> dequeues and prints the value (or <code>Underflow</code>).',in:'e 1\ne 2\ne 3\ne 4\nd\ne 5\nd\nd\nd\nd\nend',out:'Overflow\n1\n2\n3\n5\nUnderflow'},
+ {id:'ll',grp:'Linked lists and trees',t:'Reverse a linked list',d:'Read <code>n</code> and <code>n</code> integers. Build a singly linked list, reverse it in place, and print it.',in:'4\n1 2 3 4',out:'4 3 2 1'},
+ {id:'bst',grp:'Linked lists and trees',t:'BST inorder',d:'Read <code>n</code> keys and insert them into a BST. Print the inorder traversal.',in:'7\n50 30 70 20 40 60 80',out:'20 30 40 50 60 70 80'},
+ {id:'bs',grp:'Searching and sorting',t:'Binary search',d:'Read <code>n</code>, a sorted array, then a key. Print its 0-based index, or <code>-1</code>.',in:'7\n1 3 5 7 9 11 13\n9',out:'4'},
+ {id:'bub',grp:'Searching and sorting',t:'Bubble sort',d:'Read <code>n</code> integers and print them in ascending order using bubble sort.',in:'6\n5 1 4 2 8 0',out:'0 1 2 4 5 8'},
+ {id:'cls',grp:'C++ OOP (SOOP)',lang:'cpp',t:'Class with constructor',d:'Write a class <code>Rect</code> with length and breadth set by a constructor and a member function <code>area()</code>. Read two integers and print the area.',in:'4 5',out:'20'},
+ {id:'ovl',grp:'C++ OOP (SOOP)',lang:'cpp',t:'Operator overloading',d:'Write a class <code>Complex</code> with an overloaded <code>+</code>. Read two complex numbers as <code>a b c d</code> and print the sum as <code>x+yi</code>.',in:'2 3 1 4',out:'3+7i'},
+ {id:'virt',grp:'C++ OOP (SOOP)',lang:'cpp',t:'Virtual functions',d:'Base class <code>Shape</code> with virtual <code>area()</code>; derived <code>Circle</code> (r) and <code>Square</code> (s). Read <code>r s</code>, call through <code>Shape*</code> and print both areas with 2 decimals (use π = 3.14159).',in:'1 2',out:'3.14\n4.00'},
+ {id:'tpl',grp:'C++ OOP (SOOP)',lang:'cpp',t:'Function template',d:'Write <code>template&lt;typename T&gt; T mx(T a, T b)</code>. Read two ints and two doubles and print the larger of each on separate lines.',in:'3 9\n2.5 1.5',out:'9\n2.5'}
+];
+/* Turn the old problem list into the course shape */
+var PROB=[];P.forEach(function(p){if(p.out===null)return;var g=PROB.filter(function(x){return x.t===p.grp;})[0];if(!g){g={id:'p'+PROB.length,t:p.grp,learn:'',ex:'',exs:[]};PROB.push(g);}
+  g.exs.push({t:p.t,d:p.d,lang:p.lang||null,tests:[[p.in,p.out]],pid:p.id});});
+var DATA={dsa:SEM2_COURSE.dsa,oop:SEM2_COURSE.oop,prob:PROB};
+var LANG={dsa:'c',oop:'cpp',prob:'c',play:'c'};
+var KEY='sem2-code2',S={};try{S=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+S.code=S.code||{};S.done=S.done||{};S.tr=S.tr||'dsa';S.pos=S.pos||{};S.ai=S.ai!==false;
+/* carry over ticks from the first code lab */
+try{var old=JSON.parse(localStorage.getItem('sem2-code'));if(old&&old.done)Object.keys(old.done).forEach(function(k){S.done['prob|'+k]=1;});}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function doneKey(tr,c,i){var ex=DATA[tr][c].exs[i];return tr==='prob'?'prob|'+ex.pid:tr+'|'+DATA[tr][c].id+'|'+i;}
+
+/* ---------- sidebar ---------- */
+function side(){
+  var tr=S.tr,el=$('side');if(innerWidth<900&&!window._sideTouched)el.classList.add('collapsed');
+  document.querySelectorAll('[data-tr]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.tr===tr);});
+  if(tr==='play'){el.innerHTML='<div class="prog"><b style="color:var(--ink)">Playground</b><br>Write anything in C, C++ or Python. Nothing is checked, and your code is saved per language.</div>';return;}
+  var L=DATA[tr],tot=0,dn=0;L.forEach(function(c,ci){c.exs.forEach(function(x,i){tot++;if(S.done[doneKey(tr,ci,i)])dn++;});});
+  var pos=S.pos[tr]||[0,-1];
+  var h='<div class="prog">'+dn+' of '+tot+' exercises solved<div class="pb"><b style="width:'+(tot?100*dn/tot:0)+'%"></b></div></div><button class="tog" onclick="window._sideTouched=1;this.parentNode.classList.toggle(\'collapsed\')">☰ All concepts and exercises</button><div class="clist">';
+  L.forEach(function(c,ci){
+    h+='<div class="cg'+(ci===pos[0]?' open':'')+'"><button data-c="'+ci+'"><span>'+(ci+1)+'. '+esc(c.t)+'</span><span class="dots">'+c.exs.map(function(x,i){return '<i class="'+(S.done[doneKey(tr,ci,i)]?'ok':'')+'"></i>';}).join('')+'</span></button><div class="steps">'+
+     (c.learn?'<button data-s="'+ci+',-1" aria-current="'+(ci===pos[0]&&pos[1]===-1)+'">📖 Learn and example</button>':'')+
+     c.exs.map(function(x,i){return '<button data-s="'+ci+','+i+'" aria-current="'+(ci===pos[0]&&pos[1]===i)+'">✎ '+esc(x.t)+(S.done[doneKey(tr,ci,i)]?'<span class="ok">✓</span>':'')+'</button>';}).join('')+'</div></div>';});
+  el.innerHTML=h+'</div>';
+  el.querySelectorAll('[data-c]').forEach(function(b){b.onclick=function(){b.parentNode.classList.toggle('open');};});
+  el.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){var p=b.dataset.s.split(',').map(Number);go(p[0],p[1]);if(innerWidth<900)el.classList.add('collapsed');};});
+}
+function go(ci,step){S.pos[S.tr]=[ci,step];save();side();render();scrollTo({top:0,behavior:'smooth'});}
+
+/* ---------- main views ---------- */
+var ED=null,CUR=null;
+function render(){
+  var tr=S.tr,m=$('main');
+  if(tr==='play'){CUR={key:'play',tests:null,lang:S.playLang||'c'};m.innerHTML=editorHTML(true);mountEditor(S.code['play|'+CUR.lang]||HEAD[CUR.lang]);return;}
+  var L=DATA[tr],pos=S.pos[tr]||[0,DATA[tr][0].learn?-1:0],c=L[pos[0]];if(!c){pos=[0,-1];c=L[0];}
+  if(pos[1]===-1&&!c.learn)pos[1]=0;
+  var lang=LANG[tr];
+  if(pos[1]===-1){
+    m.innerHTML='<div class="card"><div class="crumb">'+(tr==='dsa'?'DSA in C':'OOP in C++')+' · concept '+(pos[0]+1)+' of '+L.length+'</div><h2>'+esc(c.t)+'</h2>'+c.learn+
+      '<h3 style="font-family:var(--head);font-size:15px;margin:16px 0 4px">Example</h3><pre data-hl="1" class="hl"><code>'+sem2HL(c.ex,lang)+'</code></pre>'+
+      (c.ex_out?'<div class="lbl" style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Output</div><pre>'+esc(c.ex_out)+'</pre>':'')+
+      '<div class="navrow"><button class="btn2" id="tryex">Open the example in the editor</button><button class="btn2 pri" id="next">Start exercise 1 →</button></div></div>';
+    $('next').onclick=function(){go(pos[0],0);};
+    $('tryex').onclick=function(){S.tr='play';S.playLang=lang;S.code['play|'+lang]=c.ex;save();side();render();};
+    renderMathSafe(m);return;
+  }
+  var ex=c.exs[pos[1]];lang=ex.lang||lang;
+  var dk=doneKey(tr,pos[0],pos[1]);
+  CUR={key:dk,tests:ex.tests,lang:lang,ci:pos[0],i:pos[1]};
+  var nextPos=pos[1]+1<c.exs.length?[pos[0],pos[1]+1]:(L[pos[0]+1]?[pos[0]+1,L[pos[0]+1].learn?-1:0]:null);
+  m.innerHTML='<div class="card"><div class="crumb">'+esc(c.t)+' · exercise '+(pos[1]+1)+' of '+c.exs.length+(S.done[dk]?' · <span style="color:#2e9d5b">solved ✓</span>':'')+'</div><h2>'+esc(ex.t)+'</h2><p>'+ex.d+'</p>'+
+   '<p style="font-size:13.5px;color:var(--muted)">Sample input is filled in below. Press <b>Submit</b> to run all '+ex.tests.length+' test case'+(ex.tests.length>1?'s':'')+'.</p></div>'+editorHTML(false)+
+   '<div class="navrow"><button class="btn2" id="prev">← Back</button>'+(nextPos?'<button class="btn2" id="nx">Next →</button>':'')+'</div>';
+  mountEditor(S.code[dk]||HEAD[lang]);
+  $('stdin').value=ex.tests[0][0];
+  $('prev').onclick=function(){if(pos[1]>0)go(pos[0],pos[1]-1);else if(c.learn)go(pos[0],-1);else if(pos[0]>0)go(pos[0]-1,L[pos[0]-1].exs.length-1);};
+  if(nextPos)$('nx').onclick=function(){go(nextPos[0],nextPos[1]);};
+  renderMathSafe(m);
+}
+function renderMathSafe(el){if(window.renderMath)try{renderMath(el);}catch(e){}}
+function editorHTML(play){
+  return '<div class="tb">'+(play?'<select id="lang" aria-label="Language"><option value="c">C (gcc)</option><option value="cpp">C++ (g++)</option><option value="py">Python 3</option></select>':'<span style="font:600 13px var(--mono);color:var(--muted)">'+(CUR.lang==='c'?'C (gcc)':CUR.lang==='cpp'?'C++ (g++)':'Python')+'</span>')+
+   '<button class="btn2" id="run">▶ Run</button>'+(play?'':'<button class="btn2 pri" id="sub">✓ Submit</button>')+
+   '<span class="sp"></span><label class="ai" title="Suggestions from a small model trained on the code in your lessons"><input type="checkbox" id="aion"'+(S.ai?' checked':'')+'> Smart suggestions</label><button class="btn2" id="rst">Reset</button></div>'+
+   '<div class="edw"><div class="gut" id="gut"></div><div class="edc"><pre id="hlpre" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code editor"></textarea></div></div>'+
+   '<p class="note" style="margin-top:6px"><kbd>Tab</kbd> accepts a suggestion · <kbd>Esc</kbd> hides it · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs · <kbd>Ctrl</kbd>+<kbd>/</kbd> comments a line</p>'+
+   '<div class="io"><div><div class="lbl">Input (stdin)</div><textarea id="stdin" spellcheck="false"></textarea></div><div><div class="lbl"><span>Output</span><span id="tm"></span></div><div class="out" id="out">Press Run to see output.</div></div></div>'+
+   '<div id="help"></div><div id="res"></div>'+
+   '<p class="note">Code is compiled and run by the free Wandbox service (real gcc and Python), so running needs internet. No account is needed. Don\'t put anything private in your code.</p>';
+}
+
+/* ---------- editor with colours, suggestions and error help ---------- */
+var MODEL=window.SEM2_CODEMODEL||{tri:{},bi:{},words:[]};
+var KWS={c:'int char float double void long short unsigned signed struct typedef return if else while for do switch case break continue default sizeof static const printf scanf malloc calloc free strlen strcpy strcmp NULL main include define',
+ cpp:'int char float double void long bool string class public private protected virtual override friend template typename namespace using std cout cin endl return if else while for do switch case break continue new delete this const static operator try catch throw vector map set stack queue pair sort main include',
+ py:'def return if elif else while for in range print input int str len list dict import from class self True False None and or not break continue'};
+function mountEditor(src){
+  var ta=$('code'),pre=$('hlpre'),gut=$('gut'),ghost='',ac=null,acSel=0,errLines={};
+  ta.value=src;
+  var langSel=$('lang');if(langSel){langSel.value=CUR.lang;langSel.onchange=function(){S.playLang=langSel.value;CUR.lang=langSel.value;save();ta.value=S.code['play|'+CUR.lang]||HEAD[CUR.lang];paint();};}
+  function storeKey(){return CUR.key==='play'?'play|'+CUR.lang:CUR.key;}
+  function paint(){
+    var v=ta.value,pos=ta.selectionStart,h;
+    if(ghost&&pos===ta.selectionEnd)h=sem2HL(v.slice(0,pos),CUR.lang)+'<span class="ghost">'+esc(ghost)+'</span>'+sem2HL(v.slice(pos),CUR.lang);
+    else h=sem2HL(v,CUR.lang);
+    pre.innerHTML=h+'\n';
+    var n=v.split('\n').length,g='';for(var i=1;i<=n;i++)g+='<div'+(errLines[i]?' class="err" title="'+esc(errLines[i])+'"':'')+'>'+i+'</div>';gut.innerHTML=g;
+    sync();
+  }
+  function sync(){pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft;gut.scrollTop=ta.scrollTop;pre.style.height=ta.offsetHeight+'px';}
+  ta.addEventListener('scroll',sync);
+  new ResizeObserver(sync).observe(ta);
+  /* --- suggestion model --- */
+  var TOKRE=/(\n|[A-Za-z_]\w*|\d+(?:\.\d+)?|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])'|<<|>>|->|\+\+|--|==|!=|<=|>=|&&|\|\||::|[^\sA-Za-z_\d])/g;
+  function norm(t){var c=t.trim();if(/^\d/.test(c))return '#N';if(c[0]==='"')return '#S';return c;}
+  function lastToks(text){var m=text.match(TOKRE)||[];return m.slice(-2);}
+  function predict(text){
+    if(!S.ai||CUR.lang==='py')return '';
+    var out='',t=lastToks(text),guard=0;
+    if(!t.length)return '';
+    while(guard++<6){
+      var k2=t.length>1?norm(t[t.length-2])+'\x01'+norm(t[t.length-1]):null,c=(k2&&MODEL.tri[k2])||MODEL.bi[norm(t[t.length-1])];
+      if(!c)break;var best=c[0],total=c.reduce(function(a,x){return a+x[1];},0);
+      if(best[1]/total<(guard===1?.45:.6))break;
+      var tok=best[0];if(tok==='\n')break;
+      out+=tok;t=[t[t.length-1],tok];
+      if(/[;{}]\s*$/.test(tok))break;
+    }
+    return out.replace(/\s+$/,'');
+  }
+  function wordAt(){var v=ta.value,p=ta.selectionStart,m=v.slice(0,p).match(/[A-Za-z_]\w*$/);return m?m[0]:'';}
+  function candidates(pref){
+    var seen={},out=[],own=(ta.value.match(/[A-Za-z_]\w{2,}/g)||[]);
+    function add(w,tag){if(w!==pref&&w.indexOf(pref)===0&&!seen[w]){seen[w]=1;out.push([w,tag]);}}
+    own.forEach(function(w){add(w,'in file');});
+    (KWS[CUR.lang]||'').split(' ').forEach(function(w){add(w,'keyword');});
+    if(CUR.lang!=='py')MODEL.words.forEach(function(w){add(w,'common');});
+    return out.slice(0,7);
+  }
+  function caretXY(){
+    var v=ta.value.slice(0,ta.selectionStart),lines=v.split('\n'),line=lines.length-1,col=lines[line].replace(/\t/g,'    ').length;
+    var cs=getComputedStyle(ta),lh=parseFloat(cs.lineHeight),cw=measure(cs.font);
+    return {x:12+col*cw-ta.scrollLeft,y:12+(line+1)*lh-ta.scrollTop};
+  }
+  var cwc={};function measure(f){if(cwc[f])return cwc[f];var c=document.createElement('canvas').getContext('2d');c.font=f;return cwc[f]=c.measureText('MMMMMMMMMM').width/10;}
+  function hideAC(){if(ac){ac.remove();ac=null;}}
+  function showAC(list){
+    hideAC();if(!list.length)return;acSel=0;ac=document.createElement('div');ac.className='ac';
+    var p=caretXY();ac.style.left=Math.min(p.x,ta.clientWidth-200)+'px';ac.style.top=p.y+'px';
+    ac.innerHTML=list.map(function(x,i){return '<div data-i="'+i+'" class="'+(i?'':'sel')+'"><span>'+esc(x[0])+'</span><small>'+x[1]+'</small></div>';}).join('');
+    ac.list=list;ta.parentNode.appendChild(ac);
+    ac.onmousedown=function(e){e.preventDefault();var d=e.target.closest('[data-i]');if(d){acSel=+d.dataset.i;pickAC();}};
+  }
+  function pickAC(){var w=ac.list[acSel][0],pref=wordAt(),p=ta.selectionStart;ta.setRangeText(w.slice(pref.length),p,p,'end');hideAC();changed();}
+  function suggest(){
+    ghost='';var pref=wordAt();
+    if(S.ai&&pref.length>=2&&ta.selectionStart===ta.selectionEnd){var c=candidates(pref);if(c.length){showAC(c);paint();return;}}
+    hideAC();
+    var p=ta.selectionStart,after=ta.value.slice(p).split('\n')[0];
+    if(S.ai&&p===ta.selectionEnd&&/^[\s)\]};]*$/.test(after)&&!pref){ghost=predict(ta.value.slice(0,p));if(after.trim())ghost=ghost.replace(/[)\]}].*$/,'');}
+    paint();
+  }
+  function changed(){S.code[storeKey()]=ta.value;save();errLines={};suggest();}
+  ta.addEventListener('input',changed);
+  ta.addEventListener('click',function(){ghost='';hideAC();paint();});
+  ta.addEventListener('blur',function(){setTimeout(function(){ghost='';hideAC();paint();},150);});
+  ta.addEventListener('keydown',function(e){
+    var s=ta.selectionStart,en=ta.selectionEnd,v=ta.value;
+    if(ac){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();acSel=(acSel+(e.key==='ArrowDown'?1:-1)+ac.list.length)%ac.list.length;ac.querySelectorAll('div').forEach(function(d,i){d.className=i===acSel?'sel':'';});return;}
+      if(e.key==='Tab'||e.key==='Enter'){e.preventDefault();pickAC();return;}if(e.key==='Escape'){hideAC();return;}}
+    if(e.key==='Tab'&&ghost){e.preventDefault();var g=ghost;ghost='';ta.setRangeText(g,s,s,'end');changed();return;}
+    if(e.key==='Escape'){ghost='';paint();return;}
+    function ins(t,back){ta.setRangeText(t,s,en,'end');if(back)ta.selectionStart=ta.selectionEnd=ta.selectionStart-back;e.preventDefault();changed();}
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return;}
+    if(e.key==='/'&&(e.ctrlKey||e.metaKey)){e.preventDefault();var ls=v.lastIndexOf('\n',s-1)+1,le=v.indexOf('\n',s);if(le<0)le=v.length;var line=v.slice(ls,le),cm=CUR.lang==='py'?'# ':'// ';
+      var nl=line.trim().indexOf(cm.trim())===0?line.replace(cm.trim()+' ','').replace(cm.trim(),''):line.replace(/^(\s*)/,'$1'+cm);ta.setRangeText(nl,ls,le,'end');changed();return;}
+    if(e.key==='Tab'){ins('    ');return;}
+    if(e.key==='Enter'){var line2=v.slice(v.lastIndexOf('\n',s-1)+1,s),ind=line2.match(/^\s*/)[0];if(/[{:]\s*$/.test(line2))ind+='    ';
+      if(v[s-1]==='{'&&v[s]==='}'){ins('\n'+ind+'\n'+ind.slice(4),ind.length-3);}else ins('\n'+ind);return;}
+    if(e.key==='}'&&/^\s+$/.test(v.slice(v.lastIndexOf('\n',s-1)+1,s))&&s===en){var ls2=v.lastIndexOf('\n',s-1)+1,cur=v.slice(ls2,s);ta.setRangeText(cur.slice(4)+'}',ls2,s,'end');e.preventDefault();changed();return;}
+    var pairs={'(':')','[':']','{':'}','"':'"',"'":"'"};
+    if(pairs[e.key]&&s===en&&!(e.key==='"'&&v[s]==='"')){ins(e.key+pairs[e.key],1);return;}
+    if(')]}"\''.indexOf(e.key)>=0&&v[s]===e.key&&s===en){ta.selectionStart=ta.selectionEnd=s+1;e.preventDefault();return;}
+    if(e.key==='Backspace'&&s===en&&pairs[v[s-1]]===v[s]&&v[s]){ta.setRangeText('',s-1,s+1,'end');e.preventDefault();changed();}
+  });
+  $('aion').onchange=function(){S.ai=this.checked;save();ghost='';hideAC();paint();};
+  $('rst').onclick=function(){if(!confirm('Replace your code with the starter template?'))return;delete S.code[storeKey()];ta.value=HEAD[CUR.lang];changed();};
+  $('run').onclick=run;
+  if($('sub'))$('sub').onclick=submit;
+  ED={ta:ta,setErrors:function(e){errLines=e;paint();},jump:function(n){var l=ta.value.split('\n'),p=0;for(var i=0;i<n-1&&i<l.length;i++)p+=l[i].length+1;ta.focus();ta.selectionStart=ta.selectionEnd=p+(l[n-1]||'').search(/\S|$/);ta.scrollTop=Math.max(0,(n-4)*parseFloat(getComputedStyle(ta).lineHeight));paint();}};
+  paint();
+}
+
+/* ---------- running code ---------- */
+var COMP={c:'gcc-head-c',cpp:'gcc-head',py:'cpython-head'},RES={};
+function comp(l){if(RES[l])return Promise.resolve(RES[l]);
+  return fetch('https://wandbox.org/api/list.json').then(function(r){return r.json();}).then(function(list){var want=l==='c'?'C':l==='cpp'?'C++':'Python';
+    var c=list.filter(function(x){return x.language===want&&/^(gcc|cpython)-\d/.test(x.name);}).sort(function(a,b){return b.name.localeCompare(a.name,undefined,{numeric:true});})[0]||list.filter(function(x){return x.language===want&&/^(gcc|cpython)/.test(x.name);})[0];
+    return RES[l]=c?c.name:COMP[l];}).catch(function(){return COMP[l];});}
+function exec(code,stdin,lang){return comp(lang).then(function(cn){return fetch('https://wandbox.org/api/compile.json',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({code:code,compiler:cn,stdin:stdin,'compiler-option-raw':lang==='c'?'-lm':lang==='cpp'?'-std=c++17':''})}).then(function(r){return r.json();});});}
+function norm(t){return String(t||'').replace(/\r/g,'').trim().split('\n').map(function(l){return l.replace(/\s+$/,'').replace(/[ \t]+/g,' ');}).join('\n');}
+/* Plain-English help for common compiler and runtime errors */
+var EXPLAIN=[
+ [/expected .;. (?:before|at end)|expected .,. or .;. before/,'A statement is missing its semicolon. Add <code>;</code> at the end of the line <b>before</b> the one shown (the compiler only notices on the next line).'],
+ [/was not declared in this scope|undeclared \(first use/,'You used a name the compiler has not seen. Check the spelling, declare the variable first, or add the right <code>#include</code> (for example <code>&lt;stdio.h&gt;</code> for printf, <code>&lt;string.h&gt;</code> for strlen).'],
+ [/implicit declaration of function/,'You called a function before declaring it. Add its header (<code>stdio.h</code>, <code>stdlib.h</code>, <code>string.h</code>) or write a prototype above <code>main</code>.'],
+ [/expected .\}. at end of input|expected declaration or statement at end of input/,'A <code>{</code> is never closed. Count your braces; each block needs a matching <code>}</code>.'],
+ [/expected .\). before|expected .\(./,'Brackets do not match. Check the <code>( )</code> on this line.'],
+ [/format .%d. expects argument of type .int \*./,'scanf needs the address of the variable: write <code>&amp;x</code>, not <code>x</code>.'],
+ [/format .%[a-z]+. expects/,'The printf/scanf format does not match the variable type. Use %d for int, %ld for long, %f for float in printf, %lf for double in scanf, %c for char, %s for strings.'],
+ [/incompatible types|cannot convert/,'You assigned or passed a value of the wrong type. Check the types on both sides.'],
+ [/redefinition of|redeclaration of|conflicting types/,'The same name is declared twice. Rename one of them or remove the duplicate.'],
+ [/no matching function for call/,'No function matches these arguments. Check the number and types of the arguments, or the constructor you defined.'],
+ [/is private within this context|is private/,'You accessed a private member from outside the class. Use a public method, or make the function a friend.'],
+ [/abstract type|pure virtual/,'You tried to create an object of an abstract class. Override every pure virtual function in the derived class, and create the derived object.'],
+ [/Segmentation fault|signal 11|SIGSEGV/,'Segmentation fault: the program touched memory it does not own. Usual causes: array index out of range, using a NULL or uninitialised pointer, or recursion with no base case.'],
+ [/Floating point exception|SIGFPE/,'Division (or %) by zero happened at run time.'],
+ [/control reaches end of non-void function/,'A function that should return a value can finish without <code>return</code>. Add a return on every path.'],
+ [/unused variable/,'Just a warning: a variable is declared but never used.'],
+ [/IndentationError/,'Python indentation is wrong. Use 4 spaces consistently inside each block.'],
+ [/NameError/,'Python does not know this name. Check the spelling or define it first.']];
+function helpFor(j,code){
+  var txt=(j.compiler_error||'')+'\n'+(j.program_error||'')+'\n'+(j.signal||''),lines={},items=[];
+  (j.compiler_error||'').split('\n').forEach(function(l){var m=l.match(/prog\.\w+:(\d+):(\d+):\s*(error|warning):\s*(.*)/);if(m&&m[3]==='error'&&!lines[+m[1]])lines[+m[1]]=m[4];});
+  Object.keys(lines).slice(0,5).forEach(function(n){var msg=lines[n],ex='';EXPLAIN.some(function(r){if(r[0].test(msg)){ex=r[1];return true;}});items.push('<li><span class="jl" data-ln="'+n+'">Line '+n+'</span>: '+esc(msg)+(ex?'<br><span style="color:var(--muted)">'+ex+'</span>':'')+'</li>');});
+  if(!items.length)EXPLAIN.some(function(r){if(r[0].test(txt)){items.push('<li>'+r[1]+'</li>');return true;}});
+  if(j.status==='124'||/timeout|Killed/i.test(txt))items.push('<li>The program took too long. Look for a loop whose condition never becomes false, or input it is waiting for that you did not give.</li>');
+  /* simple static checks */
+  if(CUR.lang==='c'&&/scanf\s*\(\s*"[^"]*%d[^"]*"\s*,\s*[a-z_]\w*\s*\)/i.test(code))items.push('<li>One of your <code>scanf</code> calls passes a variable without <code>&amp;</code>.</li>');
+  if(CUR.lang!=='py'&&/=\s*=\s*=|if\s*\([^)=!<>]*[^=!<>]=[^=][^)]*\)/.test(code))items.push('<li>An <code>if</code> uses <code>=</code> (assignment). Did you mean <code>==</code> (comparison)?</li>');
+  ED.setErrors(lines);
+  $('help').innerHTML=items.length?'<div class="help"><b>Code helper</b><ul style="margin:6px 0 0;padding-left:18px">'+items.join('')+'</ul></div>':'';
+  $('help').querySelectorAll('[data-ln]').forEach(function(a){a.onclick=function(){ED.jump(+a.dataset.ln);};});
+}
+function show(j){var h='';if(j.compiler_error)h+='<span class="err">'+esc(j.compiler_error.replace(/prog\.\w+:/g,'line '))+'</span>\n';
+  if(j.program_output)h+=esc(j.program_output);if(j.program_error)h+='<span class="err">'+esc(j.program_error)+'</span>';
+  if(j.status&&j.status!=='0')h+='\n<span class="err">[exit code '+esc(j.status)+']</span>';if(j.signal)h+='\n<span class="err">['+esc(j.signal)+']</span>';
+  $('out').innerHTML=h||'<span style="color:var(--faint)">(no output)</span>';}
+function busy(b){['run','sub'].forEach(function(i){var e=$(i);if(e)e.disabled=b;});}
+function run(){var code=ED.ta.value,t0=Date.now();$('out').textContent='Compiling and running…';$('res').innerHTML='';busy(true);
+  exec(code,$('stdin').value,CUR.lang).then(function(j){show(j);helpFor(j,code);$('tm').textContent=((Date.now()-t0)/1000).toFixed(1)+' s';if(window.sem2Log)sem2Log.add(1);})
+  .catch(function(){$('out').innerHTML='<span class="err">Could not reach the compiler. Check your internet connection and try again.</span>';}).then(function(){busy(false);});}
+function submit(){var code=ED.ta.value,T=CUR.tests,res=[],i=0;$('res').innerHTML='<div class="banner" style="border:1px solid var(--rule-strong)">Running test 1 of '+T.length+'…</div>';busy(true);
+  function nextT(){if(i>=T.length)return finish();$('res').firstChild.textContent='Running test '+(i+1)+' of '+T.length+'…';
+    exec(code,T[i][0],CUR.lang).then(function(j){res.push(j);if(i===0){show(j);helpFor(j,code);}if(j.compiler_error&&/error/.test(j.compiler_error)){return finish();}i++;nextT();})
+    .catch(function(){$('res').innerHTML='<div class="banner fail">Could not reach the compiler. Check your internet connection.</div>';busy(false);});}
+  function finish(){busy(false);var pass=0,h='';
+    T.forEach(function(t,k){var j=res[k];var ok=j&&!(/error/.test(j.compiler_error||''))&&norm(j.program_output)===norm(t[1]);if(ok)pass++;
+      h+='<div class="tcase '+(ok?'pass':'fail')+'"><b>Test '+(k+1)+': '+(ok?'passed ✓':j?'failed ✗':'not run')+'</b>'+(ok?'':'<div class="cols"><div><small>Input</small><pre>'+esc(t[0])+'</pre></div><div><small>Expected</small><pre>'+esc(t[1])+'</pre></div><div><small>Your output</small><pre>'+esc(j?(j.program_output||j.compiler_error||''):'')+'</pre></div></div>')+'</div>';});
+    var all=pass===T.length;
+    if(all){S.done[CUR.key]=1;save();side();if(window.sem2Log)sem2Log.add(3);}
+    $('res').innerHTML='<div class="banner '+(all?'pass':'fail')+'">'+(all?'All '+T.length+' tests passed. Nicely done!':pass+' of '+T.length+' tests passed. Compare your output with the expected output below.')+'</div><div class="tests">'+h+'</div>';}
+  nextT();}
+document.querySelectorAll('[data-tr]').forEach(function(b){b.onclick=function(){S.tr=b.dataset.tr;save();side();render();};});
+side();render();
+</script>
+<script src="shared/katex/katex.min.js"></script>
+<script src="shared/katex/auto-render.min.js"></script>
+<script>window.renderMath=function(el){if(window.renderMathInElement)try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}catch(e){}};setTimeout(function(){renderMath(document.getElementById('main'));},300);</script>
+</body>
+</html>

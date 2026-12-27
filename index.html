@@ -2,12 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="shared/icon.svg" type="image/svg+xml">
+<link rel="icon" href="shared/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="shared/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#6e1222">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <title>Sem 2 study hub</title>
 <meta name="claude:search" content="One combined study website for six VIT semester 2 subjects: Structured and Object-Oriented Programming (BACSE104), Data Structures and Algorithms (BAITE102), Probability and Statistics (BAMAT207), Digital Logic Design and Computer Organization (BAITE101), Principles of Software Engineering (BAITE103) and Applied Chemistry (BACHY105). Interactive lessons, diagrams, quizzes, flashcards, exam banks, search, exam countdowns and progress tracking.">
 <link rel="stylesheet" href="shared/engine.css">
 <script src="shared/subjects.js"></script>
+<script src="shared/hl.js"></script>
 <script src="shared/lesson-index.js"></script>
 <style>
 /* ==========================================================================
@@ -171,6 +177,13 @@ html,body{overflow-x:hidden}
 .hub .foot{background:none;border:0;padding:0;color:var(--muted);font-size:13px}
 .pcta{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:8px 0 28px;padding:18px 20px;border:1px solid var(--accent);border-radius:12px;color:var(--ink);text-decoration:none;background:var(--accent-soft);transition:transform .15s}
 .pcta:hover{transform:translateY(-2px)}.pcta b{display:block;font-family:Sora,sans-serif;font-size:18px}.pcta small{color:var(--muted);font-size:14px}.pcta .go{font-size:24px;color:var(--accent)}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 30px}
+.tool2{position:relative;display:flex;flex-direction:column;gap:4px;padding:18px;border:1px solid var(--rule-strong);border-radius:14px;color:var(--ink);text-decoration:none;background:var(--raised);overflow:hidden;transition:transform .18s,border-color .18s}
+.tool2::after{content:"→";position:absolute;right:16px;top:16px;color:var(--c);font-size:20px;transition:transform .18s}
+.tool2:hover{transform:translateY(-3px);border-color:var(--c)}.tool2:hover::after{transform:translateX(4px)}
+.tool2 .ti{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--c);color:#fff;font:700 15px 'Geist Mono',monospace;margin-bottom:8px}
+.tool2 b{font-family:Sora,sans-serif;font-size:17px}.tool2 small{color:var(--muted);font-size:13.5px;line-height:1.4}
+@media(max-width:520px){.tools{gap:8px}.tool2{padding:14px}.tool2 b{font-size:15px}.tool2 small{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -199,7 +212,10 @@ html,body{overflow-x:hidden}
   </section>
  </div>
 
- <a class="pcta" href="practice.html"><span><b>Practice centre</b><small>Timed mock tests, CAT/FAT papers, flashcards and weak spots across all six subjects</small></span><span class="go" aria-hidden="true">→</span></a>
+ <nav class="tools" aria-label="Practice tools">
+  <a class="tool2" href="practice.html" style="--c:var(--t1)"><span class="ti" aria-hidden="true">✎</span><b>Practice centre</b><small>Mock tests, CAT/FAT papers, flashcards, weak spots</small></a>
+  <a class="tool2" href="code.html" style="--c:var(--t6)"><span class="ti" aria-hidden="true">&lt;/&gt;</span><b>Code lab</b><small>DSA and OOP coding courses: 28 concepts, 73 checked exercises</small></a>
+ </nav>
  <section class="subjects-wrap" aria-labelledby="h-subj">
   <h2 class="section-title" id="h-subj">Subjects</h2>
   <ul class="subjects" id="subjects"></ul>
@@ -236,7 +252,9 @@ html,body{overflow-x:hidden}
   function doneSet(id){try{var s=JSON.parse(localStorage.getItem('sem2-'+id));return (s&&s.done)||{};}catch(e){return {};}}
   var h=new Date().getHours();
   document.getElementById('sub').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})+'. Six subjects in one place.';
-  document.getElementById('greet').textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+', Anamol';
+  var gEl=document.getElementById('greet');function greet(){var n=sem2Name();gEl.textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(n?', '+n:'');}greet();
+  gEl.title='Tap to change your name';gEl.style.cursor='pointer';gEl.onclick=function(){sem2AskName(greet);};
+  if(!sem2Name())sem2AskName(greet);
 
   var all=0,tot=0,cards='',ready='',allLessons=[];
   SEM2.forEach(function(s,si){
