@@ -9,8 +9,16 @@ try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.done)st=s;if(!st.quiz)st
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 window.renderMath = function(el){
+  try{if(window.sem2MathPrep)sem2MathPrep(el);}catch(e){}
   if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code','option'],throwOnError:false});}catch(e){}}
+  fitWide(el);
 };
+/* Phone fit: wide tables get a scroll wrapper, and inline maths wider than its line scrolls on
+   its own, so nothing pushes the page sideways. */
+function fitWide(el){
+  el.querySelectorAll('table').forEach(function(t){var p=t.parentElement;if(p&&!p.classList.contains('tw')&&!p.classList.contains('fitw')){var w=document.createElement('div');w.className='fitw';p.insertBefore(w,t);w.appendChild(t);}});
+  requestAnimationFrame(function(){el.querySelectorAll('.katex').forEach(function(k){if(k.closest('.katex-display'))return;var p=k.parentElement;if(p&&k.offsetWidth>p.clientWidth+2)k.classList.add('kwide');});});
+}
 var mods = C.modules.map(function(m){m.lessons=L.filter(function(l){return l.mod===m.n;});return m;}).filter(function(m){return m.lessons.length;});
 
 /* page skeleton */
@@ -55,13 +63,36 @@ function wireQuiz(root,onAns){
     box.addEventListener('click',function(e){var b=e.target.closest('.opt');if(!b||b.disabled)return;var k=+b.getAttribute('data-k');st.quiz[key]=k;save();show(k);if(window.sem2Log)sem2Log.add(1);if(onAns)onAns();});
   });
 }
-function examHTML(items){
-  return items.map(function(q,i){return '<div class="ex"><p class="eq">'+(i+1)+'. '+q.q+(q.m?'<span class="m">'+q.m+' marks</span>':'')+(q.from?' <span class="chip">'+esc(q.from)+'</span>':'')+'</p><details class="ans"><summary>Show model answer</summary>'+q.ans+'</details></div>';}).join('');
+function examHTML(items,lid){
+  return items.map(function(q,i){return '<div class="ex" data-ek="'+(q.key||(lid?lid+':e:'+i:''))+'"><p class="eq">'+(i+1)+'. '+q.q+(q.m?'<span class="m">'+q.m+' marks</span>':'')+(q.from?' <span class="chip">'+esc(q.from)+'</span>':'')+'</p><details class="ans"><summary>Show model answer</summary>'+q.ans+'</details></div>';}).join('');
 }
 function quizItems(l){return (l.quiz||[]).map(function(q,i){return {q:q.q,o:q.o,a:q.a,w:q.w,key:l.id+':'+i};});}
 function scoreOf(items){var r=0,t=0;items.forEach(function(q){if(st.quiz[q.key]!==undefined){t++;if(st.quiz[q.key]===q.a)r++;}});return [r,t,items.length];}
 
 
+/* Topic tags: each question shows the lesson (topic) it really tests, and questions outside
+   the CAT-1 syllabus can be hidden. Data: shared/topics.js, built by matching each question
+   against every lesson's text. */
+function tagTopics(sec,l,mod){
+  var T=window.SEM2_TOPICS&&SEM2_TOPICS[C.subject];if(!T)return;
+  var showAll=!l||l.mod===6,isCat1=!!(l&&/CAT-1/.test(l.title)),cat1=T.cat1?{}:null;if(cat1)T.cat1.forEach(function(x){cat1[x]=1;});
+  var nOut=0;
+  sec.querySelectorAll('.qq[data-qk],.ex[data-ek]').forEach(function(el){
+    var k=el.getAttribute('data-qk'),lid,mk;if(k){var p=k.lastIndexOf(':');lid=k.slice(0,p);mk=lid+':q:'+k.slice(p+1);}else{k=el.getAttribute('data-ek');if(!k)return;lid=k.split(':')[0];mk=k;}
+    var tp=T.map[mk]||lid,own=tp===lid;if(!T.titles[tp])return;
+    var out=cat1&&!cat1[tp];el.setAttribute('data-topic',tp);if(out){el.setAttribute('data-out','1');nOut++;}
+    if(!showAll)return;
+    var tag=document.createElement('div');tag.className='tptag';
+    tag.innerHTML='<span>Topic '+esc(T.titles[tp].replace(/^(\d+\.\d+) /,'$1 · ').slice(0,70))+'</span>'+(out&&showAll?'<span class="out">Not in CAT-1</span>':'');
+    var host=el.querySelector('.qt,.eq')||el.firstChild;if(host&&host.parentNode)host.parentNode.insertBefore(tag,host);
+  });
+  if(cat1&&nOut&&(isCat1||showAll)){
+    var bar=document.createElement('div');bar.className='scopebar';
+    bar.innerHTML='<b>CAT-1 covers:</b> '+esc(T.cat1note||'')+'. <span>'+nOut+' question'+(nOut>1?'s':'')+' here test'+(nOut>1?'':'s')+' other topics.</span><label><input type="checkbox" data-scope'+(isCat1?' checked':'')+'> Show only CAT-1 topics</label>';
+    var h1=sec.querySelector('h1');if(h1)h1.parentNode.insertBefore(bar,h1.nextSibling);
+    var cb=bar.querySelector('[data-scope]');function ap(){sec.classList.toggle('cat1only',cb.checked);}cb.addEventListener('change',ap);ap();
+  }
+}
 /* Built-in interactive blocks any lesson can use with plain HTML:
    <div class="steps"><div class="st">step 1</div><div class="st">step 2</div>...</div>  click-through steps
    <div class="flips"><div class="flip"><div class="fr">front</div><div class="bk">back</div></div>...</div>  tap-to-flip cards
@@ -102,23 +133,50 @@ function buildLesson(l){
   var next=(j===m.lessons.length-1)?['m'+m.n+'-practice','Module '+m.n+' practice and exam bank']:[L[l.i+1].id,L[l.i+1].title];
   sec.innerHTML='<p class="meta">Module '+l.mod+', lesson '+l.mod+'.'+(j+1)+(l.min?', about '+l.min+' min':'')+(l.hy?'<span class="chip s">High-yield</span>':'')+'</p><h1>'+esc(l.title)+'</h1><nav class="toc" data-toc aria-label="On this page"></nav>'+l.html+
    (qi.length?'<h2>Check yourself</h2><p class="score" data-sc></p>'+quizHTML(qi):'')+
-   (ex.length?'<h2>Exam-style questions</h2><p>Try each one on paper first, then open the model answer.</p>'+examHTML(ex):'')+
+   (ex.length?'<h2>Exam-style questions</h2><p>Try each one on paper first, then open the model answer.</p>'+examHTML(ex,l.id):'')+
    '<button type="button" class="donebtn" data-done aria-pressed="false"></button>'+pager(prev,next);
   var sc=sec.querySelector('[data-sc]');
   function upd(){if(!sc)return;var s=scoreOf(qi);sc.textContent=s[1]?('Score: '+s[0]+' of '+s[1]+' answered ('+s[2]+' questions)'):qi.length+' questions. Tap an answer to check it.';}
   wireQuiz(sec,upd);upd();
-  var toc=sec.querySelector('[data-toc]'),hs=sec.querySelectorAll('h2');
-  if(hs.length>2){toc.innerHTML='<span>Jump to</span>'+[].map.call(hs,function(h2,i){h2.id=h2.id||(l.id+'-s'+i);return '<a href="#'+l.id+'" data-jump="'+h2.id+'">'+esc(h2.textContent.replace(/^\d+\.\s*/,''))+'</a>';}).join('');
-    toc.addEventListener('click',function(e){var a=e.target.closest('[data-jump]');if(!a)return;e.preventDefault();var t=document.getElementById(a.getAttribute('data-jump'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'});});}
+  /* Numbered subtopics: every h2 becomes x.y.n and every h3 under it x.y.n.m.
+     The list sits under the title, and a floating "Contents" button keeps it one tap away. */
+  var toc=sec.querySelector('[data-toc]'),num=l.mod+'.'+(j+1),hs=[].filter.call(sec.querySelectorAll('h2,h3'),function(h){return !h.closest('.quiz,.ex,.wex,.box,.tool,.steps,details,.pager');});
+  var n2=0,n3=0,items=[];
+  hs.forEach(function(h,i){
+    var txt=h.textContent.replace(/^\s*\d+(\.\d+)*[.)]?\s+/,'').trim();h.id=h.id||(l.id+'-s'+i);
+    if(h.tagName==='H2'){n2++;n3=0;var code=num+'.'+n2;}else{if(!n2)return;n3++;var code=num+'.'+n2+'.'+n3;}
+    if(!h.querySelector('.hn')){h.innerHTML='<span class="hn">'+code+'</span> '+esc(txt);}
+    items.push({id:h.id,code:code,txt:txt,sub:h.tagName==='H3'});
+  });
+  if(items.length>=2){
+    toc.className='toc2';
+    toc.innerHTML='<details open><summary><span>In this lesson</span><small>'+items.filter(function(x){return !x.sub;}).length+' subtopics</small></summary><ol>'+items.map(function(x){return '<li class="'+(x.sub?'sub':'')+'"><a href="#'+l.id+'" data-jump="'+x.id+'"><b>'+x.code+'</b>'+esc(x.txt)+'</a></li>';}).join('')+'</ol></details>';
+    var fab=document.createElement('div');fab.className='tocfab';
+    fab.innerHTML='<button type="button" aria-expanded="false"><span class="ic" aria-hidden="true">☰</span><span class="cur">'+esc(items[0].txt)+'</span></button><div class="tocpop" hidden><p>'+num+' '+esc(l.title)+'</p><ol>'+items.map(function(x){return '<li class="'+(x.sub?'sub':'')+'"><a href="#'+l.id+'" data-jump="'+x.id+'"><b>'+x.code+'</b>'+esc(x.txt)+'</a></li>';}).join('')+'</ol></div>';
+    sec.appendChild(fab);
+    var btn=fab.querySelector('button'),pop=fab.querySelector('.tocpop');
+    btn.addEventListener('click',function(e){e.stopPropagation();pop.hidden=!pop.hidden;btn.setAttribute('aria-expanded',String(!pop.hidden));});
+    document.addEventListener('click',function(e){if(!fab.contains(e.target)){pop.hidden=true;btn.setAttribute('aria-expanded','false');}});
+    sec.addEventListener('click',function(e){var a=e.target.closest('[data-jump]');if(!a)return;e.preventDefault();var t=document.getElementById(a.getAttribute('data-jump'));if(t){var y=t.getBoundingClientRect().top+scrollY-70;scrollTo({top:y,behavior:'smooth'});}pop.hidden=true;});
+    /* scrollspy */
+    var heads=items.map(function(x){return document.getElementById(x.id)||sec.querySelector('#'+CSS.escape(x.id));});
+    function spy(){if(!sec.isConnected){removeEventListener('scroll',spy);return;}
+      var tocBottom=toc.getBoundingClientRect().bottom;fab.classList.toggle('show',tocBottom<0);
+      var cur=0;heads.forEach(function(h,k){if(h&&h.getBoundingClientRect().top<120)cur=k;});
+      fab.querySelector('.cur').textContent=items[cur].code+'  '+items[cur].txt;
+      sec.querySelectorAll('[data-jump]').forEach(function(a){a.classList.toggle('here',a.getAttribute('data-jump')===items[cur].id);});}
+    addEventListener('scroll',spy,{passive:true});setTimeout(spy,50);
+  }
   else toc.remove();
   var db=sec.querySelector('[data-done]');
   function dset(){var d=!!st.done[l.id];db.setAttribute('aria-pressed',String(d));db.textContent=d?'✓ Lesson done (tap to undo)':'Mark lesson as done';}
   db.addEventListener('click',function(){if(st.done[l.id])delete st.done[l.id];else{st.done[l.id]=1;if(window.sem2Log)sem2Log.add(3);burst(db);}save();dset();progress();});dset();
+  tagTopics(sec,l);
   return sec;
 }
 function buildPractice(m){
   var sec=document.createElement('section');sec.className='lesson';
-  var qi=[],ex=[];m.lessons.forEach(function(l){qi=qi.concat(quizItems(l));(Array.isArray(l.exam)?l.exam:[]).forEach(function(q){ex.push({q:q.q,m:q.m,ans:q.ans,from:l.title});});});
+  var qi=[],ex=[];m.lessons.forEach(function(l){qi=qi.concat(quizItems(l));(Array.isArray(l.exam)?l.exam:[]).forEach(function(q,qi2){ex.push({q:q.q,m:q.m,ans:q.ans,from:l.title,key:l.id+':e:'+qi2});});});
   var idx=mods.indexOf(m),nm=mods[idx+1];
   sec.innerHTML='<p class="meta">Module '+m.n+' practice</p><h1>Module '+m.n+' practice and exam bank</h1><p class="lead">Every quiz question and every exam-style question from Module '+m.n+' ('+esc(m.title)+') in one place. Your answers are shared with the lessons.</p>'+
    '<div class="filter" role="group" aria-label="Show"><button type="button" aria-pressed="true" data-f="q">Quick quiz ('+qi.length+')</button><button type="button" aria-pressed="false" data-f="f">Flashcards</button><button type="button" aria-pressed="false" data-f="w">Mistakes (<span data-wc>0</span>)</button><button type="button" aria-pressed="false" data-f="e">Exam bank ('+ex.length+')</button></div>'+
@@ -150,6 +208,7 @@ function buildPractice(m){
     var w=sec.querySelector('[data-qwrap]');w.innerHTML=quizHTML(un.slice(0,10));wireQuiz(w,upd);renderMath(w);
   });
   sec.querySelector('[data-reset]').addEventListener('click',function(){qi.forEach(function(q){delete st.quiz[q.key];});save();var w=sec.querySelector('[data-qwrap]');w.innerHTML=quizHTML(qi);wireQuiz(w,upd);renderMath(w);upd();});
+  tagTopics(sec,null,m);
   return sec;
 }
 function buildOverview(){

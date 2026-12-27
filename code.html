@@ -14,6 +14,7 @@
 <script src="shared/subjects.js"></script>
 <script src="shared/hl.js"></script>
 <style>
+<style>
 .cl{max-width:1320px;margin:0 auto;padding:18px 16px 90px;color:var(--ink)}
 .cl-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
 .cl h1{font-family:var(--head);font-size:clamp(24px,4.4vw,36px);margin:2px 0 2px;letter-spacing:-.02em}
@@ -99,14 +100,50 @@
 .help .jl{font-family:var(--mono);cursor:pointer;text-decoration:underline}
 .note{font-size:12.5px;color:var(--faint);margin-top:14px}
 kbd{font:12px var(--mono);border:1px solid var(--rule-strong);border-bottom-width:2px;border-radius:5px;padding:0 5px}
+
+.tabs{display:flex;align-items:flex-end;gap:2px;overflow-x:auto;scrollbar-width:thin;margin-bottom:-1px;position:relative;z-index:1}
+.tab{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--rule-strong);border-bottom:0;border-radius:10px 10px 0 0;background:var(--spine);font:13px var(--mono);color:var(--muted);white-space:nowrap}
+.tab.on{background:var(--field);color:var(--ink);font-weight:500}
+.tab .x{opacity:.5;font-size:15px;line-height:1}.tab .x:hover{opacity:1}
+.tab .fi{width:8px;height:8px;border-radius:2px;background:var(--t2)}
+.tab .fi.h{background:var(--t5)}.tab .fi.cpp{background:var(--t6)}.tab .fi.py{background:var(--t1)}
+.tab.add{color:var(--faint);border-style:dashed}
+.edw{border-top-left-radius:0}
+.fileinfo{display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--faint);margin:6px 2px 0;flex-wrap:wrap}
+.fileinfo b{color:var(--muted);font-weight:500}
+.gut div.warn{background:color-mix(in srgb,#e0a030 28%,transparent);color:var(--ink)}
+.probs{margin-top:10px;border:1px solid var(--rule);border-radius:10px;font-size:13.5px;overflow:hidden}
+.probs summary{cursor:pointer;padding:8px 12px;font-weight:600;list-style:none;display:flex;gap:8px;align-items:center}
+.probs summary::-webkit-details-marker{display:none}
+.probs .cnt{font:12px var(--mono);padding:1px 7px;border-radius:10px;background:var(--rule)}
+.probs .cnt.w{background:color-mix(in srgb,#e0a030 35%,transparent)}
+.probs ul{list-style:none;margin:0;padding:0 6px 8px}
+.probs li{display:flex;gap:10px;padding:6px 8px;border-radius:8px;cursor:pointer}
+.probs li:hover{background:var(--hover)}
+.probs li .l{font:12px var(--mono);color:var(--faint);min-width:3.2em;padding-top:2px}
+.probs li .ic{flex:none}
+.aip{margin-top:12px;border:1px solid var(--rule-strong);border-radius:12px;overflow:hidden}
+.aip .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;background:var(--spine);border-bottom:1px solid var(--rule)}
+.aip .hd b{font-family:var(--head);font-size:14px}
+.aip .hd .st{font-size:12.5px;color:var(--faint)}
+.aip .bd{padding:10px 14px;font-size:14.5px;line-height:1.55;min-height:20px;white-space:pre-wrap}
+.aip .bd:empty{display:none}
+.aip .bd code{font-family:var(--mono);background:var(--field);padding:0 4px;border-radius:4px;font-size:13px}
+.aip .bd pre{white-space:pre;margin:8px 0}
+.aip .pbar{height:4px;background:var(--rule)}.aip .pbar b{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.aip .warnai{font-size:12px;color:var(--faint);padding:0 14px 10px}
+.chipb{all:unset;cursor:pointer;font-size:13px;padding:5px 11px;border-radius:999px;border:1px solid var(--rule-strong)}
+.chipb:hover{background:var(--hover)}.chipb[disabled]{opacity:.4;pointer-events:none}
+.mist{margin-top:10px;font-size:13.5px;border-left:3px solid var(--t2);padding:6px 12px;color:var(--muted)}
+.card h4{font-family:var(--head);font-size:14px;margin:14px 0 4px}
 </style>
 </head>
 <body>
 <main class="cl">
  <div class="cl-head">
   <div><p style="color:var(--muted);font-size:13px;margin:0">Code lab</p><h1>Learn by writing code</h1>
-  <p class="lead">Every DSA and OOP concept as a short coding course: read the idea, run the example, then solve exercises that are checked against hidden test cases.</p></div>
-  <div class="tracks" role="group" aria-label="Track"><button data-tr="dsa">DSA in C</button><button data-tr="oop">OOP in C++</button><button data-tr="prob">Problems</button><button data-tr="play">Playground</button></div>
+  <p class="lead">Start from the basics of C, then work through every DSA and OOP concept: read the idea, run the example, and solve exercises checked against hidden test cases. Projects give you a multi-file editor with smart suggestions.</p></div>
+  <div class="tracks" role="group" aria-label="Track"><button data-tr="basics">C basics</button><button data-tr="dsa">DSA in C</button><button data-tr="oop">OOP in C++</button><button data-tr="prob">Problems</button><button data-tr="play">Projects</button></div>
  </div>
  <div class="lay">
   <aside class="side" id="side"></aside>
@@ -114,7 +151,6 @@ kbd{font:12px var(--mono);border:1px solid var(--rule-strong);border-bottom-widt
  </div>
 </main>
 <script src="shared/codecourse.js"></script>
-<script src="shared/codemodel.js"></script>
 <script>
 document.body.insertBefore(sem2Bar('code',''),document.body.firstChild);
 var $=function(i){return document.getElementById(i);};
@@ -142,23 +178,34 @@ var P=[
  {id:'virt',grp:'C++ OOP (SOOP)',lang:'cpp',t:'Virtual functions',d:'Base class <code>Shape</code> with virtual <code>area()</code>; derived <code>Circle</code> (r) and <code>Square</code> (s). Read <code>r s</code>, call through <code>Shape*</code> and print both areas with 2 decimals (use π = 3.14159).',in:'1 2',out:'3.14\n4.00'},
  {id:'tpl',grp:'C++ OOP (SOOP)',lang:'cpp',t:'Function template',d:'Write <code>template&lt;typename T&gt; T mx(T a, T b)</code>. Read two ints and two doubles and print the larger of each on separate lines.',in:'3 9\n2.5 1.5',out:'9\n2.5'}
 ];
-/* Turn the old problem list into the course shape */
 var PROB=[];P.forEach(function(p){if(p.out===null)return;var g=PROB.filter(function(x){return x.t===p.grp;})[0];if(!g){g={id:'p'+PROB.length,t:p.grp,learn:'',ex:'',exs:[]};PROB.push(g);}
   g.exs.push({t:p.t,d:p.d,lang:p.lang||null,tests:[[p.in,p.out]],pid:p.id});});
-var DATA={dsa:SEM2_COURSE.dsa,oop:SEM2_COURSE.oop,prob:PROB};
-var LANG={dsa:'c',oop:'cpp',prob:'c',play:'c'};
+var DATA={basics:SEM2_COURSE.basics,dsa:SEM2_COURSE.dsa,oop:SEM2_COURSE.oop,prob:PROB};
+var TRN={basics:'C from scratch',dsa:'DSA in C',oop:'OOP in C++',prob:'Problems',play:'Projects'};
+var LANG={basics:'c',dsa:'c',oop:'cpp',prob:'c'};
 var KEY='sem2-code2',S={};try{S=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
-S.code=S.code||{};S.done=S.done||{};S.tr=S.tr||'dsa';S.pos=S.pos||{};S.ai=S.ai!==false;
-/* carry over ticks from the first code lab */
+S.code=S.code||{};S.done=S.done||{};S.tr=S.tr||'basics';S.pos=S.pos||{};if(S.ai===undefined)S.ai=true;
+if(!S.proj)S.proj={files:[{n:'main.c',c:'#include <stdio.h>\n#include "stack.h"\n\nint main(void) {\n    push(10);\n    push(20);\n    printf("%d\\n", pop());\n    return 0;\n}\n'},
+  {n:'stack.h',c:'#ifndef STACK_H\n#define STACK_H\n\n#define MAX 100\n\nvoid push(int x);\nint pop(void);\nint isEmpty(void);\n\n#endif\n'},
+  {n:'stack.c',c:'#include <stdio.h>\n#include "stack.h"\n\nstatic int st[MAX];\nstatic int top = -1;\n\nvoid push(int x) {\n    if (top == MAX - 1) { printf("Overflow\\n"); return; }\n    st[++top] = x;\n}\n\nint pop(void) {\n    if (top == -1) { printf("Underflow\\n"); return -1; }\n    return st[top--];\n}\n\nint isEmpty(void) { return top == -1; }\n'}],act:0};
 try{var old=JSON.parse(localStorage.getItem('sem2-code'));if(old&&old.done)Object.keys(old.done).forEach(function(k){S.done['prob|'+k]=1;});}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function doneKey(tr,c,i){var ex=DATA[tr][c].exs[i];return tr==='prob'?'prob|'+ex.pid:tr+'|'+DATA[tr][c].id+'|'+i;}
+function slug(t){return t.toLowerCase().replace(/\(.*?\)/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,28)||'main';}
+function extOf(n){var m=n.match(/\.(\w+)$/);return m?m[1].toLowerCase():'';}
+function langOf(n){var e=extOf(n);return e==='py'?'py':/^(cpp|cc|cxx|hpp|hh)$/.test(e)?'cpp':'c';}
+function kindOf(n){var e=extOf(n);return /^(h|hpp|hh)$/.test(e)?'h':e==='py'?'py':langOf(n);}
+function kindName(n){var e=extOf(n);return {c:'C source file',h:'C header file (declarations, include guard)',cpp:'C++ source file',cc:'C++ source file',cxx:'C++ source file',hpp:'C++ header file',py:'Python script'}[e]||'text file';}
+/* Topic words: what a file named stack.c or an exercise about queues is likely to use */
+var TOPICS={stack:'push pop peek top isEmpty isFull MAX st overflow underflow',queue:'enqueue dequeue front rear isEmpty isFull MAX q',circular:'front rear MAX enqueue dequeue',list:'Node node head next data newNode malloc free insert delete display temp',linked:'Node node head next prev data newNode malloc free temp',node:'Node next prev data head',tree:'root left right insert search inorder preorder postorder height Node',bst:'root left right key insert search deleteNode inorder minValue',heap:'heapify parent left right swap insert extractMax size',hash:'table hash key index probe size EMPTY insert search',graph:'adj visited bfs dfs queue V E edge',sort:'swap arr temp partition pivot merge left right mid',search:'low high mid key found index',matrix:'rows cols mat transpose sum',string:'strlen strcpy strcmp strcat str len',file:'fopen fclose fprintf fscanf fgets FILE fp',student:'name roll marks Student',account:'balance deposit withdraw Account',shape:'area perimeter Shape virtual radius length breadth',complex:'real imag operator Complex',rect:'length breadth area perimeter Rect',employee:'salary pay Employee name',fraction:'num den gcd Frac'};
+function topicWords(){var src=((CUR&&CUR.file)||'')+' '+((CUR&&CUR.title)||'');var out=[];Object.keys(TOPICS).forEach(function(k){if(src.toLowerCase().indexOf(k)>=0)out=out.concat(TOPICS[k].split(' '));});return out;}
 
 /* ---------- sidebar ---------- */
 function side(){
   var tr=S.tr,el=$('side');if(innerWidth<900&&!window._sideTouched)el.classList.add('collapsed');
   document.querySelectorAll('[data-tr]').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.tr===tr);});
-  if(tr==='play'){el.innerHTML='<div class="prog"><b style="color:var(--ink)">Playground</b><br>Write anything in C, C++ or Python. Nothing is checked, and your code is saved per language.</div>';return;}
+  if(tr==='play'){el.innerHTML='<div class="prog"><b style="color:var(--ink)">Project</b><br>A small multi-file project like in CLion. Add <code>.c</code>, <code>.h</code>, <code>.cpp</code> or <code>.py</code> files with the tabs; the file with <code>main</code> runs, and the others are compiled with it. Suggestions use each file\'s name and type.</div>'+
+     '<div class="prog"><b style="color:var(--ink)">Shortcuts</b><br>Tab: accept suggestion · Ctrl+Space: AI completion · Ctrl+Enter: run · Ctrl+/: comment · Type <code>fori</code>, <code>main</code>, <code>pf</code>, <code>sf</code>, <code>guard</code> then Tab for templates.</div>';return;}
   var L=DATA[tr],tot=0,dn=0;L.forEach(function(c,ci){c.exs.forEach(function(x,i){tot++;if(S.done[doneKey(tr,ci,i)])dn++;});});
   var pos=S.pos[tr]||[0,-1];
   var h='<div class="prog">'+dn+' of '+tot+' exercises solved<div class="pb"><b style="width:'+(tot?100*dn/tot:0)+'%"></b></div></div><button class="tog" onclick="window._sideTouched=1;this.parentNode.classList.toggle(\'collapsed\')">☰ All concepts and exercises</button><div class="clist">';
@@ -176,116 +223,155 @@ function go(ci,step){S.pos[S.tr]=[ci,step];save();side();render();scrollTo({top:
 var ED=null,CUR=null;
 function render(){
   var tr=S.tr,m=$('main');
-  if(tr==='play'){CUR={key:'play',tests:null,lang:S.playLang||'c'};m.innerHTML=editorHTML(true);mountEditor(S.code['play|'+CUR.lang]||HEAD[CUR.lang]);return;}
+  if(tr==='play'){var f=S.proj.files[S.proj.act]||S.proj.files[0];CUR={key:'proj',tests:null,lang:langOf(f.n),file:f.n,title:'',task:'',proj:true};
+    m.innerHTML=editorHTML(true);mountEditor();return;}
   var L=DATA[tr],pos=S.pos[tr]||[0,DATA[tr][0].learn?-1:0],c=L[pos[0]];if(!c){pos=[0,-1];c=L[0];}
   if(pos[1]===-1&&!c.learn)pos[1]=0;
   var lang=LANG[tr];
   if(pos[1]===-1){
-    m.innerHTML='<div class="card"><div class="crumb">'+(tr==='dsa'?'DSA in C':'OOP in C++')+' · concept '+(pos[0]+1)+' of '+L.length+'</div><h2>'+esc(c.t)+'</h2>'+c.learn+
-      '<h3 style="font-family:var(--head);font-size:15px;margin:16px 0 4px">Example</h3><pre data-hl="1" class="hl"><code>'+sem2HL(c.ex,lang)+'</code></pre>'+
-      (c.ex_out?'<div class="lbl" style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Output</div><pre>'+esc(c.ex_out)+'</pre>':'')+
-      '<div class="navrow"><button class="btn2" id="tryex">Open the example in the editor</button><button class="btn2 pri" id="next">Start exercise 1 →</button></div></div>';
+    m.innerHTML='<div class="card"><div class="crumb">'+TRN[tr]+' · concept '+(pos[0]+1)+' of '+L.length+'</div><h2>'+esc(c.t)+'</h2>'+c.learn+
+      '<h4>Example</h4><pre data-hl="1" class="hl"><code>'+sem2HL(c.ex,lang)+'</code></pre>'+
+      (c.ex_out?'<h4>Output</h4><pre>'+esc(c.ex_out)+'</pre>':'')+
+      '<div class="navrow"><button class="btn2" id="tryex">Open the example as a project</button><button class="btn2 pri" id="next">Start exercise 1 →</button></div></div>';
     $('next').onclick=function(){go(pos[0],0);};
-    $('tryex').onclick=function(){S.tr='play';S.playLang=lang;S.code['play|'+lang]=c.ex;save();side();render();};
+    $('tryex').onclick=function(){var n=slug(c.t)+'.'+(lang==='cpp'?'cpp':'c');S.proj.files.push({n:n,c:c.ex});S.proj.act=S.proj.files.length-1;
+      S.proj.files.forEach(function(f,i){if(i!==S.proj.act&&/main\(/.test(f.c)&&!/\.h/.test(f.n))f.off=1;});S.proj.files[S.proj.act].off=0;S.tr='play';save();side();render();};
     renderMathSafe(m);return;
   }
   var ex=c.exs[pos[1]];lang=ex.lang||lang;
   var dk=doneKey(tr,pos[0],pos[1]);
-  CUR={key:dk,tests:ex.tests,lang:lang,ci:pos[0],i:pos[1]};
+  CUR={key:dk,tests:ex.tests,lang:lang,ci:pos[0],i:pos[1],file:slug(ex.t)+'.'+(lang==='cpp'?'cpp':lang==='py'?'py':'c'),title:c.t+' '+ex.t,task:ex.d.replace(/<[^>]+>/g,''),fails:0};
   var nextPos=pos[1]+1<c.exs.length?[pos[0],pos[1]+1]:(L[pos[0]+1]?[pos[0]+1,L[pos[0]+1].learn?-1:0]:null);
   m.innerHTML='<div class="card"><div class="crumb">'+esc(c.t)+' · exercise '+(pos[1]+1)+' of '+c.exs.length+(S.done[dk]?' · <span style="color:#2e9d5b">solved ✓</span>':'')+'</div><h2>'+esc(ex.t)+'</h2><p>'+ex.d+'</p>'+
-   '<p style="font-size:13.5px;color:var(--muted)">Sample input is filled in below. Press <b>Submit</b> to run all '+ex.tests.length+' test case'+(ex.tests.length>1?'s':'')+'.</p></div>'+editorHTML(false)+
+   '<p style="font-size:13.5px;color:var(--muted)">Sample input is filled in below. Print only what is asked (no "Enter a number" prompts). <b>Submit</b> runs all '+ex.tests.length+' test case'+(ex.tests.length>1?'s':'')+'.</p></div>'+editorHTML(false)+
    '<div class="navrow"><button class="btn2" id="prev">← Back</button>'+(nextPos?'<button class="btn2" id="nx">Next →</button>':'')+'</div>';
-  mountEditor(S.code[dk]||HEAD[lang]);
+  mountEditor();
   $('stdin').value=ex.tests[0][0];
   $('prev').onclick=function(){if(pos[1]>0)go(pos[0],pos[1]-1);else if(c.learn)go(pos[0],-1);else if(pos[0]>0)go(pos[0]-1,L[pos[0]-1].exs.length-1);};
   if(nextPos)$('nx').onclick=function(){go(nextPos[0],nextPos[1]);};
   renderMathSafe(m);
 }
 function renderMathSafe(el){if(window.renderMath)try{renderMath(el);}catch(e){}}
-function editorHTML(play){
-  return '<div class="tb">'+(play?'<select id="lang" aria-label="Language"><option value="c">C (gcc)</option><option value="cpp">C++ (g++)</option><option value="py">Python 3</option></select>':'<span style="font:600 13px var(--mono);color:var(--muted)">'+(CUR.lang==='c'?'C (gcc)':CUR.lang==='cpp'?'C++ (g++)':'Python')+'</span>')+
-   '<button class="btn2" id="run">▶ Run</button>'+(play?'':'<button class="btn2 pri" id="sub">✓ Submit</button>')+
-   '<span class="sp"></span><label class="ai" title="Suggestions from a small model trained on the code in your lessons"><input type="checkbox" id="aion"'+(S.ai?' checked':'')+'> Smart suggestions</label><button class="btn2" id="rst">Reset</button></div>'+
+function editorHTML(proj){
+  return '<div class="tb"><button class="btn2" id="run">▶ Run</button>'+(proj?'':'<button class="btn2 pri" id="sub">✓ Submit</button>')+
+   '<span class="sp"></span><label class="ai" title="Next-token predictions from a model trained on your lessons plus C/C++ code from Hugging Face datasets"><input type="checkbox" id="aion"'+(S.ai?' checked':'')+'> Smart suggestions</label><button class="btn2" id="rst">Reset</button></div>'+
+   '<div class="tabs" id="tabs"></div>'+
    '<div class="edw"><div class="gut" id="gut"></div><div class="edc"><pre id="hlpre" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Code editor"></textarea></div></div>'+
-   '<p class="note" style="margin-top:6px"><kbd>Tab</kbd> accepts a suggestion · <kbd>Esc</kbd> hides it · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs · <kbd>Ctrl</kbd>+<kbd>/</kbd> comments a line</p>'+
+   '<div class="fileinfo" id="finfo"></div>'+
+   '<details class="probs" id="probs" open><summary>Problems <span class="cnt" id="pcnt">0</span><span style="font-weight:400;color:var(--faint);font-size:12.5px">checked as you type</span></summary><ul id="plist"></ul></details>'+
    '<div class="io"><div><div class="lbl">Input (stdin)</div><textarea id="stdin" spellcheck="false"></textarea></div><div><div class="lbl"><span>Output</span><span id="tm"></span></div><div class="out" id="out">Press Run to see output.</div></div></div>'+
    '<div id="help"></div><div id="res"></div>'+
-   '<p class="note">Code is compiled and run by the free Wandbox service (real gcc and Python), so running needs internet. No account is needed. Don\'t put anything private in your code.</p>';
+   '<div class="aip" id="aip"><div class="pbar"><b id="aibar"></b></div><div class="hd"><b>✨ AI helper</b><span class="st" id="aist">Qwen2.5-Coder 0.5B from Hugging Face, running in your browser. First use downloads about 550 to 650 MB once.</span><span class="sp" style="flex:1"></span>'+
+     '<button class="chipb" id="ai-load">Turn on</button><button class="chipb" data-ai="complete" disabled>Complete at cursor</button><button class="chipb" data-ai="explain" disabled>Explain my code</button>'+(proj?'':'<button class="chipb" data-ai="hint" disabled>Give me a hint</button>')+'<button class="chipb" data-ai="error" disabled>Explain the error</button></div><div class="bd" id="aiout"></div><div class="warnai" id="aiwarn" hidden>AI answers come from a small model and can be wrong. Check them against the lessons.</div></div>'+
+   '<p class="note">Code runs on the free Wandbox compiler (real gcc and Python) and needs internet. No account is needed. Don\'t put anything private in your code.</p>';
 }
 
-/* ---------- editor with colours, suggestions and error help ---------- */
-var MODEL=window.SEM2_CODEMODEL||{tri:{},bi:{},words:[]};
-var KWS={c:'int char float double void long short unsigned signed struct typedef return if else while for do switch case break continue default sizeof static const printf scanf malloc calloc free strlen strcpy strcmp NULL main include define',
- cpp:'int char float double void long bool string class public private protected virtual override friend template typename namespace using std cout cin endl return if else while for do switch case break continue new delete this const static operator try catch throw vector map set stack queue pair sort main include',
+/* ---------- completion models ---------- */
+var CMLOAD={};
+function needModel(kind,cb){if(kind==='py')return cb&&cb();var M=window.SEM2_CM||{};if(M[kind])return cb&&cb();
+  if(CMLOAD[kind]){CMLOAD[kind].push(cb);return;}CMLOAD[kind]=[cb];var s=document.createElement('script');s.src='shared/cm-'+kind+'.js';
+  s.onload=function(){CMLOAD[kind].forEach(function(f){f&&f();});};document.head.appendChild(s);}
+var TOKRE=/(\n|[A-Za-z_]\w*|\d+(?:\.\d+)?|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])'|<<|>>|->|\+\+|--|==|!=|<=|>=|&&|\|\||::|[^\sA-Za-z_\d])([ \t]*)/g;
+function toks(src){src=src.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,'');var out=[],m;TOKRE.lastIndex=0;while((m=TOKRE.exec(src))){out.push(m[1]==='\n'?'\n':m[1]+(m[2]?' ':''));}return out;}
+function norm(t){var c=t.trim();if(/^\d/.test(c))return '#N';if(c[0]==='"')return '#S';if(c[0]==="'")return '#C';return c;}
+var CACHE={g:[{},{},{}],sig:''};
+function buildCache(){var sig=S.tr==='play'?S.proj.files.map(function(f){return f.c.length;}).join(','):(ED?ED.ta.value.length:0)+'';
+  if(sig===CACHE.sig)return;CACHE.sig=sig;CACHE.g=[{},{},{}];
+  var srcs=S.tr==='play'?S.proj.files.map(function(f){return f.c;}):[ED?ED.ta.value:''];
+  srcs.forEach(function(src){var T=toks(src);for(var i=1;i<T.length;i++){var t=T[i];if(/^["'\d]/.test(t.trim()))continue;
+    for(var n=1;n<=3;n++){if(i<n)break;var k=T.slice(i-n,i).map(norm).join('\x01'),d=CACHE.g[n-1][k]=CACHE.g[n-1][k]||{};d[t]=(d[t]||0)+1;}}});}
+function dist(kind,ctx){var M=(window.SEM2_CM||{})[kind],sc={},W=[0,.25,.6,1];
+  for(var n=3;n>=1;n--){if(ctx.length<n)continue;var k=ctx.slice(-n).map(norm).join('\x01'),w=W[n];
+    if(M){var e=M['g'+n][k];if(e){var tot=e[0];for(var i=1;i<e.length;i++)sc[e[i][0]]=(sc[e[i][0]]||0)+w*e[i][1]/tot;}}
+    var c=CACHE.g[n-1][k];if(c){var ct=0,t;for(t in c)ct+=c[t];for(t in c)sc[t]=(sc[t]||0)+1.3*w*c[t]/ct;}}
+  var tw=topicWords();tw.forEach(function(w){if(sc[w])sc[w]*=1.6;if(sc[w+' '])sc[w+' ']*=1.6;});
+  var arr=Object.keys(sc).map(function(t){return [t,sc[t]];}).sort(function(a,b){return b[1]-a[1];}),tot2=arr.reduce(function(a,x){return a+x[1];},0);
+  return {best:arr[0],conf:arr.length?arr[0][1]/tot2:0};}
+function predict(text,kind){
+  if(!S.ai||kind==='py')return '';buildCache();
+  var ctx=toks(text).slice(-3),out='',g=0;if(!ctx.length)return '';
+  while(g++<8){var d=dist(kind,ctx);if(!d.best||d.conf<(g===1?.38:.5))break;var tok=d.best[0];if(tok==='\n')break;
+    out+=tok;ctx=ctx.concat([tok]).slice(-3);if(/^[;{}]\s*$/.test(tok))break;}
+  return out.replace(/\s+$/,'');}
+var KWS={c:'int char float double void long short unsigned signed struct typedef return if else while for do switch case break continue default sizeof static const printf scanf malloc calloc realloc free strlen strcpy strcmp strcat NULL main include define FILE fopen fclose fprintf fscanf fgets',
+ cpp:'int char float double void long bool string class public private protected virtual override friend template typename namespace using std cout cin endl return if else while for do switch case break continue new delete this const static operator try catch throw vector map set stack queue pair sort main include getline',
  py:'def return if elif else while for in range print input int str len list dict import from class self True False None and or not break continue'};
-function mountEditor(src){
-  var ta=$('code'),pre=$('hlpre'),gut=$('gut'),ghost='',ac=null,acSel=0,errLines={};
-  ta.value=src;
-  var langSel=$('lang');if(langSel){langSel.value=CUR.lang;langSel.onchange=function(){S.playLang=langSel.value;CUR.lang=langSel.value;save();ta.value=S.code['play|'+CUR.lang]||HEAD[CUR.lang];paint();};}
-  function storeKey(){return CUR.key==='play'?'play|'+CUR.lang:CUR.key;}
+var SNIP={c:{fori:'for (int i = 0; i < n; i++) {\n    \n}',for:'for (int i = 0; i < n; i++) {\n    \n}',while:'while () {\n    \n}',if:'if () {\n    \n}',main:'int main(void) {\n    \n    return 0;\n}',pf:'printf("%d\\n", );',sf:'scanf("%d", &);',inc:'#include <stdio.h>',struct:'struct Name {\n    \n};',guard:'#ifndef NAME_H\n#define NAME_H\n\n\n\n#endif',sw:'switch () {\n    case 1:\n        break;\n    default:\n        break;\n}'},
+ cpp:{fori:'for (int i = 0; i < n; i++) {\n    \n}',main:'int main() {\n    \n    return 0;\n}',cout:'cout << << endl;',cin:'cin >> ;',class:'class Name {\nprivate:\n    \npublic:\n    Name() {}\n};',inc:'#include <iostream>\nusing namespace std;',guard:'#ifndef NAME_H\n#define NAME_H\n\n\n\n#endif'},
+ py:{def:'def name():\n    pass',fori:'for i in range(n):\n    ',main:'if __name__ == "__main__":\n    '}};
+
+/* ---------- editor ---------- */
+function curSrc(){return S.tr==='play'?S.proj.files[S.proj.act].c:(S.code[CUR.key]||HEAD[CUR.lang]);}
+function setSrc(v){if(S.tr==='play')S.proj.files[S.proj.act].c=v;else S.code[CUR.key]=v;save();}
+function tabs(){var t=$('tabs');
+  if(S.tr!=='play'){t.innerHTML='<span class="tab on"><i class="fi '+kindOf(CUR.file)+'"></i>'+esc(CUR.file)+'</span>';return;}
+  t.innerHTML=S.proj.files.map(function(f,i){return '<button class="tab'+(i===S.proj.act?' on':'')+'" data-f="'+i+'" title="Double-click to rename"><i class="fi '+kindOf(f.n)+'"></i>'+esc(f.n)+(f.off?' <small style="opacity:.6">(off)</small>':'')+(S.proj.files.length>1?'<span class="x" data-x="'+i+'" title="Delete file">×</span>':'')+'</button>';}).join('')+'<button class="tab add" id="addf" title="New file">+ New file</button>';
+  t.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(e){var x=e.target.closest('[data-x]');if(x){var i=+x.dataset.x;if(!confirm('Delete '+S.proj.files[i].n+'?'))return;S.proj.files.splice(i,1);S.proj.act=Math.max(0,Math.min(S.proj.act,S.proj.files.length-1));save();render();return;}
+    S.proj.act=+b.dataset.f;save();render();};
+    b.ondblclick=function(){var i=+b.dataset.f,n=prompt('Rename file',S.proj.files[i].n);if(n&&/^[\w.-]+$/.test(n)){S.proj.files[i].n=n;save();render();}};});
+  $('addf').onclick=function(){var n=prompt('New file name (for example queue.c, queue.h, shapes.cpp, notes.py)','');if(!n)return;n=n.trim();if(!/^[\w-]+\.\w+$/.test(n)){alert('Use a name like queue.c');return;}
+    if(S.proj.files.some(function(f){return f.n===n;})){alert('That file already exists');return;}
+    S.proj.files.push({n:n,c:template(n)});S.proj.act=S.proj.files.length-1;save();render();};}
+function template(n){var base=n.replace(/\.\w+$/,''),G=base.toUpperCase().replace(/\W/g,'_')+'_'+(extOf(n)==='hpp'?'HPP':'H'),k=kindOf(n),topic=Object.keys(TOPICS).filter(function(t){return base.toLowerCase().indexOf(t)>=0;})[0];
+  var PROTO={stack:'void push(int x);\nint pop(void);\nint peek(void);\nint isEmpty(void);',queue:'void enqueue(int x);\nint dequeue(void);\nint isEmpty(void);\nint isFull(void);',list:'struct Node {\n    int data;\n    struct Node *next;\n};\n\nstruct Node *insertEnd(struct Node *head, int x);\nvoid display(struct Node *head);',bst:'struct Node {\n    int key;\n    struct Node *left, *right;\n};\n\nstruct Node *insert(struct Node *root, int key);\nvoid inorder(struct Node *root);'};
+  if(k==='h')return '#ifndef '+G+'\n#define '+G+'\n\n'+(PROTO[topic]||'/* declarations go here */')+'\n\n#endif\n';
+  if(k==='py')return '# '+n+'\n\n';
+  var hdr=S.proj.files.filter(function(f){return kindOf(f.n)==='h'&&f.n.replace(/\.\w+$/,'')===base;})[0];
+  if(k==='cpp')return '#include <iostream>\n'+(hdr?'#include "'+hdr.n+'"\n':'')+'using namespace std;\n\n'+(/main/.test(base)?'int main() {\n    \n    return 0;\n}\n':'');
+  return '#include <stdio.h>\n'+(hdr?'#include "'+hdr.n+'"\n':'')+'\n'+(/main/.test(base)?'int main(void) {\n    \n    return 0;\n}\n':'');}
+function mountEditor(){
+  tabs();
+  var ta=$('code'),pre=$('hlpre'),gut=$('gut'),ghost='',ac=null,acSel=0,errLines={},warnLines={};
+  var fileName=CUR.file,kind=kindOf(fileName);CUR.lang=langOf(fileName);
+  ta.value=curSrc();needModel(kind==='py'?'py':kind,function(){});
+  $('finfo').innerHTML='<b>'+esc(fileName)+'</b> · '+kindName(fileName)+(topicWords().length?' · context: '+esc(topicWords().slice(0,5).join(', '))+'…':'')+(S.tr==='play'?' · runs: <b>'+esc(mainFile().n)+'</b>'+(mainFile().n!==fileName&&/\bmain\s*\(/.test(ta.value)?' <button class="chipb" id="runthis">Run this file instead</button>':''):'');
+  if($('runthis'))$('runthis').onclick=function(){S.proj.files.forEach(function(f,i){if(/\bmain\s*\(/.test(f.c)&&kindOf(f.n)!=='h')f.off=i!==S.proj.act?1:0;});save();render();};
   function paint(){
     var v=ta.value,pos=ta.selectionStart,h;
-    if(ghost&&pos===ta.selectionEnd)h=sem2HL(v.slice(0,pos),CUR.lang)+'<span class="ghost">'+esc(ghost)+'</span>'+sem2HL(v.slice(pos),CUR.lang);
-    else h=sem2HL(v,CUR.lang);
+    if(ghost&&pos===ta.selectionEnd)h=sem2HL(v.slice(0,pos),CUR.lang)+'<span class="ghost">'+esc(ghost)+'</span>'+sem2HL(v.slice(pos),CUR.lang);else h=sem2HL(v,CUR.lang);
     pre.innerHTML=h+'\n';
-    var n=v.split('\n').length,g='';for(var i=1;i<=n;i++)g+='<div'+(errLines[i]?' class="err" title="'+esc(errLines[i])+'"':'')+'>'+i+'</div>';gut.innerHTML=g;
-    sync();
-  }
+    var n=v.split('\n').length,g='';for(var i=1;i<=n;i++)g+='<div'+(errLines[i]?' class="err" title="'+esc(errLines[i])+'"':warnLines[i]?' class="warn" title="'+esc(warnLines[i])+'"':'')+'>'+i+'</div>';gut.innerHTML=g;
+    sync();}
   function sync(){pre.scrollTop=ta.scrollTop;pre.scrollLeft=ta.scrollLeft;gut.scrollTop=ta.scrollTop;pre.style.height=ta.offsetHeight+'px';}
-  ta.addEventListener('scroll',sync);
-  new ResizeObserver(sync).observe(ta);
-  /* --- suggestion model --- */
-  var TOKRE=/(\n|[A-Za-z_]\w*|\d+(?:\.\d+)?|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])'|<<|>>|->|\+\+|--|==|!=|<=|>=|&&|\|\||::|[^\sA-Za-z_\d])/g;
-  function norm(t){var c=t.trim();if(/^\d/.test(c))return '#N';if(c[0]==='"')return '#S';return c;}
-  function lastToks(text){var m=text.match(TOKRE)||[];return m.slice(-2);}
-  function predict(text){
-    if(!S.ai||CUR.lang==='py')return '';
-    var out='',t=lastToks(text),guard=0;
-    if(!t.length)return '';
-    while(guard++<6){
-      var k2=t.length>1?norm(t[t.length-2])+'\x01'+norm(t[t.length-1]):null,c=(k2&&MODEL.tri[k2])||MODEL.bi[norm(t[t.length-1])];
-      if(!c)break;var best=c[0],total=c.reduce(function(a,x){return a+x[1];},0);
-      if(best[1]/total<(guard===1?.45:.6))break;
-      var tok=best[0];if(tok==='\n')break;
-      out+=tok;t=[t[t.length-1],tok];
-      if(/[;{}]\s*$/.test(tok))break;
-    }
-    return out.replace(/\s+$/,'');
-  }
-  function wordAt(){var v=ta.value,p=ta.selectionStart,m=v.slice(0,p).match(/[A-Za-z_]\w*$/);return m?m[0]:'';}
+  ta.addEventListener('scroll',sync);new ResizeObserver(sync).observe(ta);
+  function wordAt(){var m=ta.value.slice(0,ta.selectionStart).match(/[A-Za-z_]\w*$/);return m?m[0]:'';}
   function candidates(pref){
-    var seen={},out=[],own=(ta.value.match(/[A-Za-z_]\w{2,}/g)||[]);
+    var seen={},out=[],own=[];
+    (S.tr==='play'?S.proj.files.map(function(f){return f.c;}):[ta.value]).forEach(function(s){own=own.concat(s.match(/[A-Za-z_]\w{2,}/g)||[]);});
     function add(w,tag){if(w!==pref&&w.indexOf(pref)===0&&!seen[w]){seen[w]=1;out.push([w,tag]);}}
-    own.forEach(function(w){add(w,'in file');});
+    var sn=SNIP[CUR.lang]||{};Object.keys(sn).forEach(function(k){if(k.indexOf(pref)===0&&k!==pref)out.push([k,'template']);seen[k]=1;});
+    own.forEach(function(w){add(w,'in project');});
+    topicWords().forEach(function(w){add(w,'from file name');});
     (KWS[CUR.lang]||'').split(' ').forEach(function(w){add(w,'keyword');});
-    if(CUR.lang!=='py')MODEL.words.forEach(function(w){add(w,'common');});
-    return out.slice(0,7);
-  }
-  function caretXY(){
-    var v=ta.value.slice(0,ta.selectionStart),lines=v.split('\n'),line=lines.length-1,col=lines[line].replace(/\t/g,'    ').length;
-    var cs=getComputedStyle(ta),lh=parseFloat(cs.lineHeight),cw=measure(cs.font);
-    return {x:12+col*cw-ta.scrollLeft,y:12+(line+1)*lh-ta.scrollTop};
-  }
+    var M=(window.SEM2_CM||{})[kind];if(M)M.words.forEach(function(w){add(w,'common');});
+    return out.slice(0,8);}
   var cwc={};function measure(f){if(cwc[f])return cwc[f];var c=document.createElement('canvas').getContext('2d');c.font=f;return cwc[f]=c.measureText('MMMMMMMMMM').width/10;}
+  function caretXY(){var v=ta.value.slice(0,ta.selectionStart),lines=v.split('\n'),line=lines.length-1,col=lines[line].replace(/\t/g,'    ').length,cs=getComputedStyle(ta),lh=parseFloat(cs.lineHeight);
+    return {x:12+col*measure(cs.font)-ta.scrollLeft,y:12+(line+1)*lh-ta.scrollTop};}
   function hideAC(){if(ac){ac.remove();ac=null;}}
-  function showAC(list){
-    hideAC();if(!list.length)return;acSel=0;ac=document.createElement('div');ac.className='ac';
-    var p=caretXY();ac.style.left=Math.min(p.x,ta.clientWidth-200)+'px';ac.style.top=p.y+'px';
+  function showAC(list){hideAC();if(!list.length)return;acSel=0;ac=document.createElement('div');ac.className='ac';
+    var p=caretXY();ac.style.left=Math.max(0,Math.min(p.x,ta.clientWidth-220))+'px';ac.style.top=p.y+'px';
     ac.innerHTML=list.map(function(x,i){return '<div data-i="'+i+'" class="'+(i?'':'sel')+'"><span>'+esc(x[0])+'</span><small>'+x[1]+'</small></div>';}).join('');
-    ac.list=list;ta.parentNode.appendChild(ac);
-    ac.onmousedown=function(e){e.preventDefault();var d=e.target.closest('[data-i]');if(d){acSel=+d.dataset.i;pickAC();}};
-  }
-  function pickAC(){var w=ac.list[acSel][0],pref=wordAt(),p=ta.selectionStart;ta.setRangeText(w.slice(pref.length),p,p,'end');hideAC();changed();}
+    ac.list=list;ta.parentNode.appendChild(ac);ac.onmousedown=function(e){e.preventDefault();var d=e.target.closest('[data-i]');if(d){acSel=+d.dataset.i;pickAC();}};}
+  function insertSnippet(word){var sn=(SNIP[CUR.lang]||{})[word];if(!sn)return false;var p=ta.selectionStart,ls=ta.value.lastIndexOf('\n',p-1)+1,ind=ta.value.slice(ls,p).match(/^\s*/)[0];
+    if(word==='guard'){var base=(fileName.replace(/\.\w+$/,'')||'NAME').toUpperCase().replace(/\W/g,'_');sn=sn.replace(/NAME_H/g,base+'_H');}
+    var body=sn.replace(/\n/g,'\n'+ind);ta.setRangeText(body,p-word.length,p,'end');
+    var hole=ta.value.lastIndexOf('()',p-word.length+body.length);var first=ta.value.indexOf('\n'+ind+'    \n',p-word.length);
+    var cand=[ta.value.indexOf('( )',p-word.length),ta.value.indexOf('()',p-word.length),ta.value.indexOf(', )',p-word.length),ta.value.indexOf('&)',p-word.length),ta.value.indexOf('<< <<',p-word.length),ta.value.indexOf('>> ;',p-word.length)].filter(function(x){return x>=0&&x<p-word.length+body.length;});
+    if(cand.length){var c=Math.min.apply(null,cand),off=ta.value.slice(c,c+5).match(/^(\(|, |&|<< |>> )/)[0].length;ta.selectionStart=ta.selectionEnd=c+off;}
+    else if(first>=0){ta.selectionStart=ta.selectionEnd=first+1+ind.length+4;}
+    changed();return true;}
+  function pickAC(){var w=ac.list[acSel],pref=wordAt(),p=ta.selectionStart;hideAC();
+    if(w[1]==='template'){ta.setRangeText(w[0].slice(pref.length),p,p,'end');insertSnippet(w[0]);return;}
+    ta.setRangeText(w[0].slice(pref.length),p,p,'end');changed();}
   function suggest(){
     ghost='';var pref=wordAt();
     if(S.ai&&pref.length>=2&&ta.selectionStart===ta.selectionEnd){var c=candidates(pref);if(c.length){showAC(c);paint();return;}}
-    hideAC();
-    var p=ta.selectionStart,after=ta.value.slice(p).split('\n')[0];
-    if(S.ai&&p===ta.selectionEnd&&/^[\s)\]};]*$/.test(after)&&!pref){ghost=predict(ta.value.slice(0,p));if(after.trim())ghost=ghost.replace(/[)\]}].*$/,'');}
-    paint();
-  }
-  function changed(){S.code[storeKey()]=ta.value;save();errLines={};suggest();}
+    hideAC();var p=ta.selectionStart,after=ta.value.slice(p).split('\n')[0];
+    if(S.ai&&p===ta.selectionEnd&&/^[\s)\]};]*$/.test(after)&&!pref){ghost=predict(ta.value.slice(0,p),kind);if(after.trim())ghost=ghost.replace(/[)\]}].*$/,'');}
+    paint();}
+  var lintT;
+  function changed(){setSrc(ta.value);errLines={};suggest();clearTimeout(lintT);lintT=setTimeout(function(){warnLines=lint(ta.value,fileName);paint();},450);}
   ta.addEventListener('input',changed);
   ta.addEventListener('click',function(){ghost='';hideAC();paint();});
   ta.addEventListener('blur',function(){setTimeout(function(){ghost='';hideAC();paint();},150);});
@@ -294,27 +380,88 @@ function mountEditor(src){
     if(ac){if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();acSel=(acSel+(e.key==='ArrowDown'?1:-1)+ac.list.length)%ac.list.length;ac.querySelectorAll('div').forEach(function(d,i){d.className=i===acSel?'sel':'';});return;}
       if(e.key==='Tab'||e.key==='Enter'){e.preventDefault();pickAC();return;}if(e.key==='Escape'){hideAC();return;}}
     if(e.key==='Tab'&&ghost){e.preventDefault();var g=ghost;ghost='';ta.setRangeText(g,s,s,'end');changed();return;}
+    if(e.key==='Tab'&&!e.shiftKey&&s===en){var w=wordAt();if(w&&insertSnippet(w)){e.preventDefault();return;}}
+    if(e.key===' '&&(e.ctrlKey||e.metaKey)){e.preventDefault();aiAct('complete');return;}
     if(e.key==='Escape'){ghost='';paint();return;}
     function ins(t,back){ta.setRangeText(t,s,en,'end');if(back)ta.selectionStart=ta.selectionEnd=ta.selectionStart-back;e.preventDefault();changed();}
     if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();run();return;}
-    if(e.key==='/'&&(e.ctrlKey||e.metaKey)){e.preventDefault();var ls=v.lastIndexOf('\n',s-1)+1,le=v.indexOf('\n',s);if(le<0)le=v.length;var line=v.slice(ls,le),cm=CUR.lang==='py'?'# ':'// ';
-      var nl=line.trim().indexOf(cm.trim())===0?line.replace(cm.trim()+' ','').replace(cm.trim(),''):line.replace(/^(\s*)/,'$1'+cm);ta.setRangeText(nl,ls,le,'end');changed();return;}
-    if(e.key==='Tab'){ins('    ');return;}
+    if(e.key==='/'&&(e.ctrlKey||e.metaKey)){e.preventDefault();var ls=v.lastIndexOf('\n',s-1)+1,le=v.indexOf('\n',s);if(le<0)le=v.length;var line=v.slice(ls,le),cm=CUR.lang==='py'?'#':'//';
+      var nl=line.trim().indexOf(cm)===0?line.replace(new RegExp('^(\\s*)'+cm.replace(/\//g,'\\/')+' ?'),'$1'):line.replace(/^(\s*)/,'$1'+cm+' ');ta.setRangeText(nl,ls,le,'end');changed();return;}
+    if(e.key==='Tab'){if(e.shiftKey){var ls3=v.lastIndexOf('\n',s-1)+1;if(v.slice(ls3,ls3+4)==='    '){ta.setRangeText('',ls3,ls3+4,'end');changed();}e.preventDefault();return;}ins('    ');return;}
     if(e.key==='Enter'){var line2=v.slice(v.lastIndexOf('\n',s-1)+1,s),ind=line2.match(/^\s*/)[0];if(/[{:]\s*$/.test(line2))ind+='    ';
       if(v[s-1]==='{'&&v[s]==='}'){ins('\n'+ind+'\n'+ind.slice(4),ind.length-3);}else ins('\n'+ind);return;}
-    if(e.key==='}'&&/^\s+$/.test(v.slice(v.lastIndexOf('\n',s-1)+1,s))&&s===en){var ls2=v.lastIndexOf('\n',s-1)+1,cur=v.slice(ls2,s);ta.setRangeText(cur.slice(4)+'}',ls2,s,'end');e.preventDefault();changed();return;}
+    if(e.key==='}'&&/^\s+$/.test(v.slice(v.lastIndexOf('\n',s-1)+1,s))&&s===en&&v[s]!=='}'){var ls2=v.lastIndexOf('\n',s-1)+1,cur=v.slice(ls2,s);ta.setRangeText(cur.slice(4)+'}',ls2,s,'end');e.preventDefault();changed();return;}
     var pairs={'(':')','[':']','{':'}','"':'"',"'":"'"};
-    if(pairs[e.key]&&s===en&&!(e.key==='"'&&v[s]==='"')){ins(e.key+pairs[e.key],1);return;}
+    if(pairs[e.key]&&s===en&&!((e.key==='"'||e.key==="'")&&/\w/.test(v[s-1]||''))&&!(e.key==='"'&&v[s]==='"')){ins(e.key+pairs[e.key],1);return;}
     if(')]}"\''.indexOf(e.key)>=0&&v[s]===e.key&&s===en){ta.selectionStart=ta.selectionEnd=s+1;e.preventDefault();return;}
     if(e.key==='Backspace'&&s===en&&pairs[v[s-1]]===v[s]&&v[s]){ta.setRangeText('',s-1,s+1,'end');e.preventDefault();changed();}
   });
   $('aion').onchange=function(){S.ai=this.checked;save();ghost='';hideAC();paint();};
-  $('rst').onclick=function(){if(!confirm('Replace your code with the starter template?'))return;delete S.code[storeKey()];ta.value=HEAD[CUR.lang];changed();};
-  $('run').onclick=run;
-  if($('sub'))$('sub').onclick=submit;
-  ED={ta:ta,setErrors:function(e){errLines=e;paint();},jump:function(n){var l=ta.value.split('\n'),p=0;for(var i=0;i<n-1&&i<l.length;i++)p+=l[i].length+1;ta.focus();ta.selectionStart=ta.selectionEnd=p+(l[n-1]||'').search(/\S|$/);ta.scrollTop=Math.max(0,(n-4)*parseFloat(getComputedStyle(ta).lineHeight));paint();}};
-  paint();
+  $('rst').onclick=function(){if(!confirm('Replace this file with a fresh template?'))return;ta.value=S.tr==='play'?template(fileName):HEAD[CUR.lang];changed();};
+  $('run').onclick=run;if($('sub'))$('sub').onclick=submit;
+  ED={ta:ta,file:fileName,setErrors:function(e){errLines=e;paint();},
+    jump:function(n){var l=ta.value.split('\n'),p=0;for(var i=0;i<n-1&&i<l.length;i++)p+=l[i].length+1;ta.focus();ta.selectionStart=ta.selectionEnd=p+(l[n-1]||'').search(/\S|$/);ta.scrollTop=Math.max(0,(n-4)*parseFloat(getComputedStyle(ta).lineHeight));paint();},
+    insertAtCursor:function(t){var p=ta.selectionStart;ta.setRangeText(t,p,ta.selectionEnd,'end');changed();},setGhost:function(g){ghost=g;paint();}};
+  wireAI();warnLines=lint(ta.value,fileName);paint();
 }
+
+/* ---------- live checks (like an IDE's inspections) ---------- */
+function lint(src,file){
+  var probs=[],lines=src.split('\n'),lang=langOf(file),kind=kindOf(file),W={};
+  function add(n,msg,sev){probs.push([n,msg,sev||'w']);if(!W[n])W[n]=msg;}
+  if(lang==='py'){renderProbs(probs);return W;}
+  var code=src.replace(/\/\*[\s\S]*?\*\//g,function(m){return m.replace(/[^\n]/g,' ');});
+  var cl=code.split('\n').map(function(l){return l.replace(/\/\/.*$/,'').replace(/"(?:\\.|[^"\\])*"/g,function(m){return '"'+' '.repeat(Math.max(0,m.length-2))+'"';});});
+  var all=cl.join('\n');
+  function has(re){return re.test(src);}
+  var allFiles=S.tr==='play'?S.proj.files.map(function(f){return f.c;}).join('\n'):src;
+  if(kind!=='h'){
+    if(/\b(printf|scanf|puts|getchar|fgets)\s*\(/.test(all)&&!/#include\s*<(stdio\.h|cstdio)>/.test(allFiles)&&!/#include\s*<bits/.test(src)&&lang==='c')add(1,'printf/scanf are used but <stdio.h> is not included.','e');
+    if(/\b(strlen|strcpy|strcmp|strcat|strchr|strtok)\s*\(/.test(all)&&!/#include\s*<(string\.h|cstring)>/.test(allFiles))add(1,'String functions are used but <string.h> is not included.');
+    if(/\b(malloc|calloc|realloc|free|exit|atoi)\s*\(/.test(all)&&!/#include\s*<(stdlib\.h|cstdlib)>/.test(allFiles)&&lang==='c')add(1,'malloc/free/exit need <stdlib.h>.');
+    if(/\b(sqrt|pow|fabs|ceil|floor)\s*\(/.test(all)&&!/#include\s*<(math\.h|cmath)>/.test(allFiles))add(1,'Math functions need <math.h> (and -lm when linking).');
+    if(/\b(cout|cin)\b/.test(all)){if(lang==='c')add(1,'cout/cin are C++. This is a .c file, so use printf/scanf or rename it to .cpp.','e');
+      else{if(!/#include\s*<iostream>/.test(allFiles)&&!/bits\/stdc\+\+/.test(src))add(1,'cout/cin need #include <iostream>.','e');if(!/using\s+namespace\s+std|std::(cout|cin)/.test(src))add(1,'Write using namespace std; or std::cout.','e');}}
+    if(lang==='c'&&/\bclass\s+\w+|\bnew\s+\w|\bbool\b(?![\s\S]*stdbool)/.test(all)&&!/#include\s*<stdbool\.h>/.test(src)&&/\bclass\s+\w+|\bnew\s+\w/.test(all))add(1,'class and new are C++ features; this file is C.','e');
+  }
+  cl.forEach(function(l,i){var n=i+1,t=l.trim();
+    var raw0=(code.split('\n')[i]||'').replace(/\/\/.*$/,'');var m=raw0.match(/scanf\s*\(\s*"([^"]*)"\s*,(.*)\)/);
+    if(m){var fm=m[1].match(/%[0-9]*l?[dfciu]/g)||[],args=m[2].split(',').map(function(a){return a.trim();});fm.forEach(function(f,k){var a=args[k]||'';if(a&&!/^&|^\*|^\w+\s*\+|^\(/.test(a)&&!/\[.*\]$/.test(a)||/\w\[\w+\]$/.test(a)&&!/^&/.test(a))add(n,'scanf needs the address of "'+a+'": write &'+a+'.','e');});}
+    if(/\b(if|while)\s*\((?:[^()=!<>]|\([^()]*\))*[^=!<>]=[^=](?:[^()]|\([^()]*\))*\)/.test(t)&&!/\(\s*\(/.test(t))add(n,'"=" inside a condition assigns a value. Did you mean "=="?');
+    var km=t.match(/^(for|if|while)\s*\(/);if(km){var dd=0,q=t.indexOf('(');for(;q<t.length;q++){if(t[q]==='(')dd++;else if(t[q]===')'){dd--;if(!dd)break;}}
+      if(/^\s*;\s*$/.test(t.slice(q+1))&&!(km[1]==='while'&&/^\s*\}/.test(cl[i-1]||'')))add(n,'This semicolon ends the '+km[1]+' straight away, so the next line is not inside it.','e');}
+    if(/\bgets\s*\(/.test(t))add(n,'gets() is unsafe and removed from C11. Use fgets(s, size, stdin).','e');
+    if(/^\s*(int|void|float|double|char)\s+main\s*\(/.test(l)&&/^\s*void\s+main/.test(l))add(n,'main should return int: int main(void).');
+    var nx=(cl[i+1]||'').trim();
+    if(t&&nx&&/[\w)\]"']$/.test(t)&&!/\\$/.test(t)
+      &&!/^(#|if\b|for\b|while\b|else\b|switch\b|do\b|case\b|default\b|class\b|struct\b|enum\b|union\b|template\b|namespace\b|typedef\s+struct|public\s*:|private\s*:|protected\s*:)/.test(t)
+      &&!/^[\w:<>,\s*&~]+\s+[*&]?[\w:~]+\s*\([^;]*\)\s*(const)?\s*$/.test(t)
+      &&!/^[\w:~]+\s*\([^;]*\)\s*(:.*)?$/.test(t)&&!/^\}?\s*(else|while)\b/.test(t)
+      &&(/^[A-Za-z_*]/.test(nx)||(/^\}/.test(nx)&&/(=|\+\+|--|\)|^return\b|^break$|^continue$)/.test(t)))&&!/^(else|\{)/.test(nx)&&!/^[^\w]*(&&|\|\||\?|:)/.test(nx))
+      add(n,'This line may be missing a semicolon at the end.','e');
+  });
+  /* class/struct closing brace without ; */
+  var re=/\b(class|struct)\s+\w+[^;{()]*\{/g,mm;while((mm=re.exec(all))){var d=0,j=re.lastIndex-1;for(;j<all.length;j++){if(all[j]==='{')d++;else if(all[j]==='}'){d--;if(!d)break;}}
+    var rest=all.slice(j+1).match(/^\s*(\w+\s*)?(;|,)/);if(j<all.length&&!rest){add(all.slice(0,j).split('\n').length,mm[1]+' definition must end with "};".','e');}}
+  /* uninitialised accumulators */
+  var dec=/\b(int|long|float|double)\s+([^;()]+);/g;while((mm=dec.exec(all))){var at=mm.index;if(all.slice(0,at).split('{').length<2)continue;
+    mm[2].split(',').forEach(function(v){v=v.trim();if(!/^\w+$/.test(v))return;var after=all.slice(dec.lastIndex),use=after.search(new RegExp('\\b'+v+'\\s*(\\+=|-=|\\*=|/=|\\+\\+|--)|\\+\\+\\s*'+v+'\\b')),set=after.search(new RegExp('\\b'+v+'\\s*=[^=]|&'+v+'\\b|>>\\s*'+v+'\\b'));
+      if(use>=0&&(set<0||use<set))add(all.slice(0,dec.lastIndex+use).split('\n').length,'"'+v+'" is updated before it is given a starting value (it holds garbage). Initialise it, e.g. '+v+' = 0.');});}
+  /* braces and brackets */
+  var stack=[],pairs={')':'(',']':'[','}':'{'};cl.forEach(function(l,i){for(var k=0;k<l.length;k++){var ch=l[k];if(ch==="'"){k+=l[k+1]==='\\'?3:2;continue;}
+    if('([{'.indexOf(ch)>=0)stack.push([ch,i+1]);else if(pairs[ch]){if(!stack.length||stack[stack.length-1][0]!==pairs[ch])add(i+1,'Unexpected "'+ch+'" here: brackets do not match.','e');else stack.pop();}}});
+  if(stack.length)add(stack[stack.length-1][1],'"'+stack[stack.length-1][0]+'" opened here is never closed.','e');
+  /* off-by-one: a[N] with loop i <= N */
+  var arrs={};all.replace(/\b\w+\s+(\w+)\s*\[\s*(\w+)\s*\]/g,function(_,a,n){arrs[a]=n;});
+  cl.forEach(function(l,i){var f=l.match(/for\s*\([^;]*;\s*(\w+)\s*<=\s*(\w+)\s*;/);if(f){var body=cl.slice(i,i+4).join(' ');Object.keys(arrs).forEach(function(a){if(arrs[a]===f[2]&&new RegExp('\\b'+a+'\\s*\\[\\s*'+f[1]+'\\s*\\]').test(body))add(i+1,'Loop runs '+f[1]+' up to '+f[2]+', but '+a+'['+f[2]+'] has indices 0 to '+f[2]+'-1. Use '+f[1]+' < '+f[2]+'.','e');});}});
+  if(kind==='h'&&!/#ifndef\s+\w+[\s\S]*#define/.test(src)&&!/#pragma\s+once/.test(src))add(1,'Header files should have an include guard (type guard then Tab).');
+  if(kind==='h'&&/\bint\s+main\s*\(/.test(src))add(1,'main() belongs in a .c/.cpp file, not in a header.','e');
+  probs.sort(function(a,b){return a[0]-b[0];});renderProbs(probs);return W;
+}
+function renderProbs(p){var c=$('pcnt'),l=$('plist');if(!c)return;var e=p.filter(function(x){return x[2]==='e';}).length;
+  c.textContent=p.length;c.className='cnt'+(p.length?' w':'');
+  l.innerHTML=p.length?p.map(function(x){return '<li data-ln="'+x[0]+'"><span class="ic">'+(x[2]==='e'?'⛔':'⚠️')+'</span><span class="l">line '+x[0]+'</span><span>'+esc(x[1])+'</span></li>';}).join(''):'<li style="cursor:default;color:var(--faint)"><span class="ic">✓</span><span>No problems found.</span></li>';
+  l.querySelectorAll('[data-ln]').forEach(function(li){li.onclick=function(){ED.jump(+li.dataset.ln);};});}
 
 /* ---------- running code ---------- */
 var COMP={c:'gcc-head-c',cpp:'gcc-head',py:'cpython-head'},RES={};
@@ -322,66 +469,178 @@ function comp(l){if(RES[l])return Promise.resolve(RES[l]);
   return fetch('https://wandbox.org/api/list.json').then(function(r){return r.json();}).then(function(list){var want=l==='c'?'C':l==='cpp'?'C++':'Python';
     var c=list.filter(function(x){return x.language===want&&/^(gcc|cpython)-\d/.test(x.name);}).sort(function(a,b){return b.name.localeCompare(a.name,undefined,{numeric:true});})[0]||list.filter(function(x){return x.language===want&&/^(gcc|cpython)/.test(x.name);})[0];
     return RES[l]=c?c.name:COMP[l];}).catch(function(){return COMP[l];});}
-function exec(code,stdin,lang){return comp(lang).then(function(cn){return fetch('https://wandbox.org/api/compile.json',{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify({code:code,compiler:cn,stdin:stdin,'compiler-option-raw':lang==='c'?'-lm':lang==='cpp'?'-std=c++17':''})}).then(function(r){return r.json();});});}
-function norm(t){return String(t||'').replace(/\r/g,'').trim().split('\n').map(function(l){return l.replace(/\s+$/,'').replace(/[ \t]+/g,' ');}).join('\n');}
-/* Plain-English help for common compiler and runtime errors */
+function mainFile(){var f=S.proj.files.filter(function(f){return !f.off&&kindOf(f.n)!=='h'&&/\bmain\s*\(|__main__|^[^d]/m.test(f.c)&&(/\bmain\s*\(/.test(f.c)||kindOf(f.n)==='py');});return f.filter(function(x){return /^main\./.test(x.n);})[0]||f[0]||S.proj.files[S.proj.act];}
+function exec(stdin){var code,lang,codes=[],raw=[];
+  if(S.tr==='play'){var mf=mainFile();code=mf.c;lang=langOf(mf.n);S.proj.files.forEach(function(f){if(f===mf||f.off)return;codes.push({file:f.n,code:f.c});var k=kindOf(f.n);if((k==='c'&&lang==='c')||(k==='cpp'&&lang==='cpp'))raw.push(f.n);});}
+  else{code=ED.ta.value;lang=CUR.lang;}
+  if(lang==='c')raw.push('-lm');if(lang==='cpp')raw.push('-std=c++17');
+  return comp(lang).then(function(cn){return fetch('https://wandbox.org/api/compile.json',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({code:code,codes:codes,compiler:cn,stdin:stdin,'compiler-option-raw':raw.join('\n')})}).then(function(r){return r.json();});});}
+function normOut(t){return String(t||'').replace(/\r/g,'').trim().split('\n').map(function(l){return l.replace(/\s+$/,'').replace(/[ \t]+/g,' ');}).join('\n');}
 var EXPLAIN=[
  [/expected .;. (?:before|at end)|expected .,. or .;. before/,'A statement is missing its semicolon. Add <code>;</code> at the end of the line <b>before</b> the one shown (the compiler only notices on the next line).'],
- [/was not declared in this scope|undeclared \(first use/,'You used a name the compiler has not seen. Check the spelling, declare the variable first, or add the right <code>#include</code> (for example <code>&lt;stdio.h&gt;</code> for printf, <code>&lt;string.h&gt;</code> for strlen).'],
+ [/was not declared in this scope|undeclared \(first use|undeclared identifier/,'You used a name the compiler has not seen. Check the spelling and case, declare the variable first, or add the right <code>#include</code>.'],
  [/implicit declaration of function/,'You called a function before declaring it. Add its header (<code>stdio.h</code>, <code>stdlib.h</code>, <code>string.h</code>) or write a prototype above <code>main</code>.'],
  [/expected .\}. at end of input|expected declaration or statement at end of input/,'A <code>{</code> is never closed. Count your braces; each block needs a matching <code>}</code>.'],
  [/expected .\). before|expected .\(./,'Brackets do not match. Check the <code>( )</code> on this line.'],
- [/format .%d. expects argument of type .int \*./,'scanf needs the address of the variable: write <code>&amp;x</code>, not <code>x</code>.'],
- [/format .%[a-z]+. expects/,'The printf/scanf format does not match the variable type. Use %d for int, %ld for long, %f for float in printf, %lf for double in scanf, %c for char, %s for strings.'],
- [/incompatible types|cannot convert/,'You assigned or passed a value of the wrong type. Check the types on both sides.'],
- [/redefinition of|redeclaration of|conflicting types/,'The same name is declared twice. Rename one of them or remove the duplicate.'],
- [/no matching function for call/,'No function matches these arguments. Check the number and types of the arguments, or the constructor you defined.'],
+ [/expects argument of type .(int|float|double|char) \*./,'scanf needs the address of the variable: write <code>&amp;x</code>, not <code>x</code>.'],
+ [/format .%[a-z]+. expects/,'The printf/scanf format does not match the variable type: %d int, %ld long, %f float (printf also double), %lf double in scanf, %c char, %s string.'],
+ [/incompatible types|cannot convert|invalid conversion/,'You assigned or passed a value of the wrong type. Check both sides.'],
+ [/redefinition of|redeclaration of|conflicting types/,'The same name is declared twice, or the prototype and definition disagree. Make them match.'],
+ [/undefined reference to .main./,'The linker found no main(). Every program needs exactly one main function.'],
+ [/undefined reference to/,'A function is declared but its body is missing at link time. Define it, or add its .c file to the project.'],
+ [/multiple definition of/,'The same function or global is defined in two files. Keep the definition in one .c file and only declare it in the header (use extern for variables).'],
+ [/No such file or directory/,'An #include file cannot be found. Check the name; project headers use quotes: #include "stack.h".'],
+ [/no matching function for call|no matching constructor/,'No function or constructor matches these arguments. Check the number and types of arguments.'],
  [/is private within this context|is private/,'You accessed a private member from outside the class. Use a public method, or make the function a friend.'],
- [/abstract type|pure virtual/,'You tried to create an object of an abstract class. Override every pure virtual function in the derived class, and create the derived object.'],
- [/Segmentation fault|signal 11|SIGSEGV/,'Segmentation fault: the program touched memory it does not own. Usual causes: array index out of range, using a NULL or uninitialised pointer, or recursion with no base case.'],
- [/Floating point exception|SIGFPE/,'Division (or %) by zero happened at run time.'],
- [/control reaches end of non-void function/,'A function that should return a value can finish without <code>return</code>. Add a return on every path.'],
- [/unused variable/,'Just a warning: a variable is declared but never used.'],
+ [/abstract type|pure virtual|cannot declare variable .* to be of abstract type/,'You created an object of an abstract class. Override every pure virtual function in the derived class.'],
+ [/lvalue required/,'The left side of = must be a variable you can assign to.'],
+ [/subscripted value is neither array nor pointer/,'You used [ ] on something that is not an array or pointer.'],
+ [/dereferencing pointer to incomplete type|invalid use of incomplete type/,'The struct is declared but not defined here. Include the header that defines it.'],
+ [/Segmentation fault|signal 11|SIGSEGV/,'Segmentation fault: the program touched memory it does not own. Usual causes: index out of range, a NULL or uninitialised pointer, missing & in scanf, or recursion without a base case.'],
+ [/Floating point exception|SIGFPE/,'Division (or %) by zero happened while running.'],
+ [/stack smashing/,'You wrote past the end of a local array.'],
+ [/double free|free\(\): invalid/,'You freed the same memory twice, or freed something that malloc did not give you.'],
+ [/control reaches end of non-void function/,'A function that should return a value can finish without return. Add a return on every path.'],
  [/IndentationError/,'Python indentation is wrong. Use 4 spaces consistently inside each block.'],
- [/NameError/,'Python does not know this name. Check the spelling or define it first.']];
+ [/NameError/,'Python does not know this name. Check the spelling or define it first.'],
+ [/TypeError/,'A Python operation got the wrong type, e.g. adding a str to an int. Convert with int() or str().']];
+var LASTJ=null;
 function helpFor(j,code){
-  var txt=(j.compiler_error||'')+'\n'+(j.program_error||'')+'\n'+(j.signal||''),lines={},items=[];
-  (j.compiler_error||'').split('\n').forEach(function(l){var m=l.match(/prog\.\w+:(\d+):(\d+):\s*(error|warning):\s*(.*)/);if(m&&m[3]==='error'&&!lines[+m[1]])lines[+m[1]]=m[4];});
+  LASTJ=j;var txt=(j.compiler_error||'')+'\n'+(j.program_error||'')+'\n'+(j.signal||''),lines={},items=[];
+  (j.compiler_error||'').split('\n').forEach(function(l){var m=l.match(/(?:prog|[\w-]+)\.\w+:(\d+):(\d+):\s*(error|warning):\s*(.*)/);if(m&&m[3]==='error'&&!lines[+m[1]])lines[+m[1]]=m[4];});
   Object.keys(lines).slice(0,5).forEach(function(n){var msg=lines[n],ex='';EXPLAIN.some(function(r){if(r[0].test(msg)){ex=r[1];return true;}});items.push('<li><span class="jl" data-ln="'+n+'">Line '+n+'</span>: '+esc(msg)+(ex?'<br><span style="color:var(--muted)">'+ex+'</span>':'')+'</li>');});
   if(!items.length)EXPLAIN.some(function(r){if(r[0].test(txt)){items.push('<li>'+r[1]+'</li>');return true;}});
-  if(j.status==='124'||/timeout|Killed/i.test(txt))items.push('<li>The program took too long. Look for a loop whose condition never becomes false, or input it is waiting for that you did not give.</li>');
-  /* simple static checks */
-  if(CUR.lang==='c'&&/scanf\s*\(\s*"[^"]*%d[^"]*"\s*,\s*[a-z_]\w*\s*\)/i.test(code))items.push('<li>One of your <code>scanf</code> calls passes a variable without <code>&amp;</code>.</li>');
-  if(CUR.lang!=='py'&&/=\s*=\s*=|if\s*\([^)=!<>]*[^=!<>]=[^=][^)]*\)/.test(code))items.push('<li>An <code>if</code> uses <code>=</code> (assignment). Did you mean <code>==</code> (comparison)?</li>');
+  if(/timeout|Killed|Time limit/i.test(txt)||j.status==='137')items.push('<li>The program took too long. Look for a loop whose condition never becomes false, or input it waits for that was not given.</li>');
   ED.setErrors(lines);
-  $('help').innerHTML=items.length?'<div class="help"><b>Code helper</b><ul style="margin:6px 0 0;padding-left:18px">'+items.join('')+'</ul></div>':'';
+  var mist=similarMistake(code);
+  $('help').innerHTML=(items.length?'<div class="help"><b>Code helper</b><ul style="margin:6px 0 0;padding-left:18px">'+items.join('')+'</ul></div>':'')+(mist&&(items.length||j.status!=='0')?mist:'');
   $('help').querySelectorAll('[data-ln]').forEach(function(a){a.onclick=function(){ED.jump(+a.dataset.ln);};});
+  updAIButtons();
 }
+/* Similar mistakes from a Hugging Face dataset of graded student C programs (saad0510/c-codes-graded) */
+var MIST=null;
+function loadMist(cb){if(window.SEM2_MISTAKES)return cb();if(MIST)return MIST.push(cb);MIST=[cb];var s=document.createElement('script');s.src='shared/mistakes.js';s.onload=function(){MIST.forEach(function(f){f();});};document.head.appendChild(s);}
+function shingles(src){var T=toks(src).map(norm).filter(function(t){return t!=='\n';}),s={};for(var i=0;i+2<T.length;i++)s[T[i]+T[i+1]+T[i+2]]=1;return s;}
+function similarMistake(code){if(CUR.lang!=='c'||!window.SEM2_MISTAKES)return '';var a=shingles(code),ak=Object.keys(a);if(ak.length<8)return '';var best=0,bi=-1;
+  SEM2_MISTAKES.forEach(function(m,i){if(!m._s)m._s=shingles(m[0]);var inter=0,bk=Object.keys(m._s);ak.forEach(function(k){if(m._s[k])inter++;});var j=inter/(ak.length+bk.length-inter);if(j>best){best=j;bi=i;}});
+  if(best<.42)return '';var m=SEM2_MISTAKES[bi];
+  return '<div class="mist"><b>Similar mistake seen before</b> ('+Math.round(best*100)+'% similar code in a dataset of graded student programs): '+esc(m[1])+'</div>';}
 function show(j){var h='';if(j.compiler_error)h+='<span class="err">'+esc(j.compiler_error.replace(/prog\.\w+:/g,'line '))+'</span>\n';
   if(j.program_output)h+=esc(j.program_output);if(j.program_error)h+='<span class="err">'+esc(j.program_error)+'</span>';
   if(j.status&&j.status!=='0')h+='\n<span class="err">[exit code '+esc(j.status)+']</span>';if(j.signal)h+='\n<span class="err">['+esc(j.signal)+']</span>';
   $('out').innerHTML=h||'<span style="color:var(--faint)">(no output)</span>';}
 function busy(b){['run','sub'].forEach(function(i){var e=$(i);if(e)e.disabled=b;});}
-function run(){var code=ED.ta.value,t0=Date.now();$('out').textContent='Compiling and running…';$('res').innerHTML='';busy(true);
-  exec(code,$('stdin').value,CUR.lang).then(function(j){show(j);helpFor(j,code);$('tm').textContent=((Date.now()-t0)/1000).toFixed(1)+' s';if(window.sem2Log)sem2Log.add(1);})
+function run(){var code=ED.ta.value,t0=Date.now();$('out').textContent='Compiling and running…';$('res').innerHTML='';busy(true);loadMist(function(){});
+  exec($('stdin').value).then(function(j){show(j);helpFor(j,code);$('tm').textContent=((Date.now()-t0)/1000).toFixed(1)+' s';if(window.sem2Log)sem2Log.add(1);})
   .catch(function(){$('out').innerHTML='<span class="err">Could not reach the compiler. Check your internet connection and try again.</span>';}).then(function(){busy(false);});}
-function submit(){var code=ED.ta.value,T=CUR.tests,res=[],i=0;$('res').innerHTML='<div class="banner" style="border:1px solid var(--rule-strong)">Running test 1 of '+T.length+'…</div>';busy(true);
+/* Why is my output wrong? Compare it with the expected output and say what kind of difference it is. */
+function diagnose(got,exp,inp){got=String(got||'');exp=String(exp||'');var g=normOut(got),e=normOut(exp);
+  if(!g)return 'Your program printed nothing. Check that you print the answer, and that the program does not stop early.';
+  if(g.replace(/\s+/g,'')===e.replace(/\s+/g,''))return 'The numbers and words are right, but the spacing or line breaks differ. Match the expected layout exactly (spaces between values, one item per line where asked).';
+  if(g.indexOf(e)>=0||g.toLowerCase().replace(/[^0-9a-z-]+/g,' ').indexOf(e.toLowerCase().replace(/[^0-9a-z-]+/g,' '))>=0)return 'The right answer is in your output, but there is extra text around it. Remove prompts like "Enter a number" and labels the task did not ask for.';
+  var gn=(g.match(/-?\d+(\.\d+)?/g)||[]).map(Number),en=(e.match(/-?\d+(\.\d+)?/g)||[]).map(Number);
+  if(gn.length&&gn.length===en.length){var diff=gn.map(function(x,i){return x-en[i];});
+    if(diff.every(function(d){return Math.abs(d)<0.02&&d!==0;})||(diff.every(function(d){return d===0;})&&g!==e))return 'Values are almost right: check the number of decimal places (e.g. %.2f).';
+    if(diff.filter(function(d){return d!==0;}).every(function(d){return Math.abs(d)===1;}))return 'Some values are off by exactly 1. Check loop bounds (< versus <=), starting index (0 or 1) and counters.';
+    if(gn.slice().sort(function(a,b){return a-b;}).join()===en.slice().sort(function(a,b){return a-b;}).join())return 'You printed the right values in the wrong order.';
+    if(gn.every(function(x,i){return x===Math.trunc(en[i]);})&&en.some(function(x){return x%1;}))return 'You lost the fractional part. Integer division? Use 2.0 instead of 2, or cast to float/double.';}
+  if(gn.length&&en.length&&gn.length<en.length)return 'You printed fewer values than expected. Does your loop stop too early, or skip the last item?';
+  if(gn.length>en.length)return 'You printed more values than expected. Does your loop run one time too many?';
+  return 'The output differs. Run the failing input yourself and trace the program by hand, writing down each variable after every step.';}
+function submit(){var code=ED.ta.value,T=CUR.tests,res=[],i=0;$('res').innerHTML='<div class="banner" style="border:1px solid var(--rule-strong)">Running test 1 of '+T.length+'…</div>';busy(true);loadMist(function(){});
   function nextT(){if(i>=T.length)return finish();$('res').firstChild.textContent='Running test '+(i+1)+' of '+T.length+'…';
-    exec(code,T[i][0],CUR.lang).then(function(j){res.push(j);if(i===0){show(j);helpFor(j,code);}if(j.compiler_error&&/error/.test(j.compiler_error)){return finish();}i++;nextT();})
+    exec(T[i][0]).then(function(j){res.push(j);if(i===0){show(j);helpFor(j,code);}if(j.compiler_error&&/error/.test(j.compiler_error)){return finish();}i++;nextT();})
     .catch(function(){$('res').innerHTML='<div class="banner fail">Could not reach the compiler. Check your internet connection.</div>';busy(false);});}
-  function finish(){busy(false);var pass=0,h='';
-    T.forEach(function(t,k){var j=res[k];var ok=j&&!(/error/.test(j.compiler_error||''))&&norm(j.program_output)===norm(t[1]);if(ok)pass++;
+  function finish(){busy(false);var pass=0,h='',why='';
+    T.forEach(function(t,k){var j=res[k];var ok=j&&!(/error/.test(j.compiler_error||''))&&normOut(j.program_output)===normOut(t[1]);if(ok)pass++;
+      if(!ok&&j&&!why&&!/error/.test(j.compiler_error||''))why=diagnose(j.program_output,t[1],t[0]);
       h+='<div class="tcase '+(ok?'pass':'fail')+'"><b>Test '+(k+1)+': '+(ok?'passed ✓':j?'failed ✗':'not run')+'</b>'+(ok?'':'<div class="cols"><div><small>Input</small><pre>'+esc(t[0])+'</pre></div><div><small>Expected</small><pre>'+esc(t[1])+'</pre></div><div><small>Your output</small><pre>'+esc(j?(j.program_output||j.compiler_error||''):'')+'</pre></div></div>')+'</div>';});
     var all=pass===T.length;
-    if(all){S.done[CUR.key]=1;save();side();if(window.sem2Log)sem2Log.add(3);}
-    $('res').innerHTML='<div class="banner '+(all?'pass':'fail')+'">'+(all?'All '+T.length+' tests passed. Nicely done!':pass+' of '+T.length+' tests passed. Compare your output with the expected output below.')+'</div><div class="tests">'+h+'</div>';}
+    if(all){S.done[CUR.key]=1;save();side();if(window.sem2Log)sem2Log.add(3);}else CUR.fails++;
+    $('res').innerHTML='<div class="banner '+(all?'pass':'fail')+'">'+(all?'All '+T.length+' tests passed. Nicely done!':pass+' of '+T.length+' tests passed.')+'</div>'+(why?'<div class="help"><b>Why it may be wrong</b><p style="margin:4px 0 0">'+why+'</p>'+(CUR.fails>=2&&AI.ready?'<p style="margin:6px 0 0"><button class="chipb" onclick="aiAct(\'hint\')">Ask the AI for a hint</button></p>':'')+'</div>':'')+'<div class="tests">'+h+'</div>';}
   nextT();}
+
+/* ---------- AI helper (Qwen2.5-Coder from Hugging Face, in a Web Worker) ---------- */
+var AI={w:null,ready:false,busy:false,id:0,cb:{}};
+function aiWorker(){if(AI.w)return AI.w;
+  try{AI.w=new Worker('shared/ai-worker.js',{type:'module'});}catch(e){$('aist').textContent='This browser cannot run the AI helper.';return null;}
+  AI.w.onmessage=function(e){var d=e.data;
+    if(d.type==='progress'){var p=d.total?d.loaded/d.total:0;var b=$('aibar');if(b)b.style.width=(p*100).toFixed(1)+'%';var s=$('aist');if(s)s.textContent='Downloading the model: '+(d.loaded/1e6).toFixed(0)+' of '+(d.total/1e6).toFixed(0)+' MB (only the first time)…';}
+    else if(d.type==='ready'){AI.ready=true;S.llm=1;save();var b2=$('aibar');if(b2)b2.style.width='0';var s2=$('aist');if(s2)s2.textContent='Ready ('+(d.device==='webgpu'?'using your GPU':'using your CPU, so answers take a few seconds')+'). Ctrl+Space completes code at the cursor.';updAIButtons();}
+    else if(AI.cb[d.id])AI.cb[d.id](d);
+    else if(d.type==='error'){var s3=$('aist');if(s3)s3.textContent='Could not start the AI: '+d.message;}};
+  AI.w.onerror=function(e){var s=$('aist');if(s)s.textContent='Could not start the AI helper in this browser ('+(e.message||'worker error')+').';};
+  return AI.w;}
+function aiGen(messages,max,onTok){return new Promise(function(res,rej){var w=aiWorker();if(!w)return rej('no worker');var id=++AI.id;
+  AI.cb[id]=function(d){if(d.type==='tok')onTok&&onTok(d.t);else if(d.type==='done'){delete AI.cb[id];res(d.text);}else if(d.type==='error'){delete AI.cb[id];rej(d.message);}};
+  w.postMessage({type:'gen',id:id,messages:messages,max:max});});}
+function wireAI(){var l=$('ai-load');if(!l)return;
+  if(AI.ready){l.hidden=true;$('aist').textContent='Ready. Ctrl+Space completes code at the cursor.';}
+  else if(AI.w){l.hidden=true;}
+  l.onclick=function(){l.hidden=true;$('aist').textContent='Starting…';aiWorker().postMessage({type:'load'});};
+  document.querySelectorAll('[data-ai]').forEach(function(b){b.onclick=function(){aiAct(b.dataset.ai);};});
+  updAIButtons();
+  if(S.llm&&!AI.w){aiWorker().postMessage({type:'load'});l.hidden=true;$('aist').textContent='Loading the AI model from your browser cache…';}}
+function updAIButtons(){document.querySelectorAll('[data-ai]').forEach(function(b){b.disabled=!AI.ready||AI.busy||(b.dataset.ai==='error'&&!(LASTJ&&(LASTJ.compiler_error||LASTJ.program_error||(LASTJ.status&&LASTJ.status!=='0'))));});}
+/* Declarations only (includes, #defines, typedefs, structs/classes, prototypes) from another
+   file, the way an IDE indexes a project: the model sees what it can call, not bodies to copy. */
+function declsOf(src){
+  var out=[],lines=src.replace(/\/\*[\s\S]*?\*\//g,'').split('\n'),d=0,blk=null;
+  for(var i=0;i<lines.length;i++){var raw=lines[i],ln=raw.replace(/\/\/.*$/,'').replace(/"(?:\\.|[^"\\])*"/g,'""'),t=ln.trim();
+    var o=(ln.match(/\{/g)||[]).length,c=(ln.match(/\}/g)||[]).length;
+    if(blk){blk.push(raw);d+=o-c;if(d<=0){out.push(blk.join('\n'));blk=null;d=0;}continue;}
+    if(d===0){
+      if(/^#\s*(include|define|ifndef|endif|pragma)/.test(t)){out.push(raw.trim());}
+      else if(/^(typedef\s+)?(struct|class|enum|union)\b[^;(]*\{/.test(t)&&!/\)\s*\{/.test(t)){blk=[raw];d=o-c;if(d<=0){out.push(raw);blk=null;d=0;}continue;}
+      else if(/^typedef\b.*;\s*$/.test(t)||/^(struct|class)\s+\w+\s*;$/.test(t)){out.push(t);}
+      else if(/\)\s*;\s*$/.test(t)&&/^[\w\s\*&:<>,]+\(/.test(t)){out.push(t);}
+      else if(/;\s*$/.test(t)&&/^(static\s+|const\s+|unsigned\s+)*(int|char|float|double|long|short|bool|struct\s+\w+|\w+_t)\b/.test(t)){out.push(raw.trim());}
+      else if(/^[\w\s\*&:<>,~]+\([^;{]*\)\s*(const\s*)?\{.*\}\s*$/.test(t)&&!/^(if|for|while|switch|return|else)\b/.test(t)){out.push(t.replace(/\s*\{.*$/,'')+';');}
+      else if(/\)\s*(const\s*)?\{?\s*$/.test(t)&&/^[\w\s\*&:<>,~]+\([^;]*$/.test(t)&&!/^(if|for|while|switch|return|else)\b/.test(t)){out.push(t.replace(/\s*\{?\s*$/,'')+';');}
+    }
+    d+=o-c;if(d<0)d=0;}
+  return out.filter(function(x){return !/\bmain\s*\(/.test(x);}).join('\n');}
+function projectContext(){
+  var s='Project files: '+(S.tr==='play'?S.proj.files.map(function(f){return f.n;}).join(', '):CUR.file)+'\n';
+  if(S.tr==='play')S.proj.files.forEach(function(f,i){if(i===S.proj.act)return;var dl=declsOf(f.c);if(dl)s+='\n--- '+f.n+' ('+kindName(f.n)+'), declarations only ---\n'+dl.slice(0,800)+'\n';});
+  return s;}
+function mdLite(t){return esc(t).replace(/```\w*\n([\s\S]*?)```/g,function(_,c){return '<pre>'+c+'</pre>';}).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');}
+function aiAct(kind){
+  if(!AI.ready){if(!AI.w){$('ai-load')&&$('ai-load').click();}return;}
+  if(AI.busy)return;AI.busy=true;updAIButtons();var out=$('aiout'),code=ED.ta.value,file=ED.file,txt='';$('aiwarn').hidden=false;
+  var sys='You are a patient C and C++ tutor for a first-year engineering student at VIT. Be correct and brief.';
+  var fileCtx='Current file: '+file+' ('+kindName(file)+')\n'+(CUR.task?'Exercise: '+CUR.task+'\n':'')+projectContext();
+  if(kind==='complete'){
+    var p=ED.ta.selectionStart,pre=code.slice(0,p),suf=code.slice(p);
+    out.textContent='Thinking about what comes next…';
+    var head='// File: '+file+' — '+kindName(file)+(CUR.task?'\n// Task: '+CUR.task.slice(0,200):'')+'\n';
+    var others=S.tr==='play'?S.proj.files.filter(function(f,i){return i!==S.proj.act&&!f.off;}).map(function(f){var dl=declsOf(f.c).slice(0,700);return dl?'// ---- declarations in '+f.n+' ----\n'+dl.split('\n').map(function(l){return '// '+l;}).join('\n'):'';}).filter(Boolean).join('\n'):'';
+    var prompt=head+(others?others+'\n':'')+pre.slice(-2500);
+    aiGen('<|fim_prefix|>'+prompt+'<|fim_suffix|>'+suf.slice(0,1500)+'<|fim_middle|>',64).then(function(t){
+      t=t.replace(/<\|[^|]*\|>/g,'');var lines=t.split('\n'),keep=[],d=0;
+      for(var i=0;i<lines.length&&i<4;i++){var ln=lines[i];if(i>0&&!ln.trim())break;var opens=(ln.match(/\{/g)||[]).length-(ln.match(/\}/g)||[]).length;if(d+opens<0)break;d+=opens;keep.push(ln);if(i===0&&/;\s*$/.test(ln)&&!/\bfor\s*\(/.test(ln))break;}
+      var g=keep.join('\n');var nxt=suf.trimStart();if(g&&nxt&&nxt.indexOf(g.trim())===0)g='';
+      if(g&&/\bmain\s*\(/.test(g)&&/\bmain\s*\(/.test(code.replace(g,'')))g='';
+      if(g&&g.trim().length>12&&pre.indexOf(g.trim())>=0)g='';
+      if(g){ED.setGhost(g);out.innerHTML='Suggestion shown in grey at the cursor. Press <b>Tab</b> to accept or <b>Esc</b> to dismiss.';ED.ta.focus();}else out.textContent='No confident suggestion here. Try again after typing a little more.';
+    }).catch(function(e){out.textContent='AI error: '+e;}).then(function(){AI.busy=false;updAIButtons();});return;}
+  var q;
+  if(kind==='explain')q=fileCtx+'\nCode:\n'+code+'\n\nExplain what this code does, step by step, in at most 6 short bullet points for a beginner.';
+  if(kind==='hint')q=fileCtx+'\nMy code so far:\n'+code+'\n\nGive ONE short hint (2 to 3 sentences) to move me towards a correct solution. Do NOT write the solution code.';
+  if(kind==='error'){var j=LASTJ||{},err=(j.compiler_error||'')+(j.program_error||'')+(j.signal||'');var known=[];
+    (j.compiler_error||'').split('\n').forEach(function(l){var m=l.match(/:(\d+):\d+:\s*error:\s*(.*)/);if(m)EXPLAIN.some(function(r){if(r[0].test(m[2])){known.push('line '+m[1]+': '+r[1].replace(/<[^>]+>/g,''));return true;}});});
+    q=fileCtx+'\nCode (line numbers added):\n'+code.split('\n').map(function(l,i){return (i+1)+': '+l;}).join('\n')+'\n\nCompiler/runtime message:\n'+err.slice(0,1200)+(known.length?'\n\nA rule-based checker says: '+known.join(' ')+'\n':'')+'\nExplain the cause in plain English (at most 4 sentences) and say exactly which line to change and how. Do not rewrite the whole program.';}
+  out.innerHTML='';aiGen([{role:'system',content:sys},{role:'user',content:q}],kind==='explain'?200:150,function(t){txt+=t;out.innerHTML=mdLite(txt);})
+   .then(function(t){out.innerHTML=mdLite(t||txt);}).catch(function(e){out.textContent='AI error: '+e;}).then(function(){AI.busy=false;updAIButtons();});}
+window.aiAct=aiAct;
+
 document.querySelectorAll('[data-tr]').forEach(function(b){b.onclick=function(){S.tr=b.dataset.tr;save();side();render();};});
 side();render();
+
 </script>
 <script src="shared/katex/katex.min.js"></script>
 <script src="shared/katex/auto-render.min.js"></script>
-<script>window.renderMath=function(el){if(window.renderMathInElement)try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}catch(e){}};setTimeout(function(){renderMath(document.getElementById('main'));},300);</script>
+<script>window.renderMath=function(el){try{sem2MathPrep(el);}catch(e){}if(window.renderMathInElement)try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}catch(e){}};setTimeout(function(){renderMath(document.getElementById('main'));},300);</script>
 </body>
 </html>

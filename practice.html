@@ -86,13 +86,14 @@ select.sel{background:var(--field);color:var(--ink);border:1px solid var(--rule-
 </head>
 <body>
 <main class="pc" id="app"></main>
+<script src="shared/topics.js"></script>
 <script src="shared/katex/katex.min.js"></script>
 <script src="shared/katex/auto-render.min.js"></script>
 <script>
 window.SEM2_BANK={};
 var app=document.getElementById('app');
 document.body.insertBefore(sem2Bar('practice',''),document.body.firstChild);
-function math(el){if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}catch(e){}}}
+function math(el){try{sem2MathPrep(el);}catch(e){}if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}catch(e){}}}
 function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function subj(id){return SEM2.filter(function(s){return s.id===id;})[0];}
@@ -101,7 +102,7 @@ function putSt(key,s){try{localStorage.setItem(key,JSON.stringify(s));}catch(e){
 function load(ids,cb,quiet){var need=ids.filter(function(i){return !SEM2_BANK[i];}),n=need.length;if(!n)return cb();
   if(!quiet)app.innerHTML='<p class="lead">Loading question banks…</p>';
   need.forEach(function(i){var s=document.createElement('script');s.src='shared/bank-'+i+'.js';s.onload=s.onerror=function(){if(--n===0)cb();};document.head.appendChild(s);});}
-var S={mode:'mock',subs:SEM2.map(function(s){return s.id;}),mods:{},count:20,mins:0};
+var S={scope:'all',mode:'mock',subs:SEM2.map(function(s){return s.id;}),mods:{},count:20,mins:0};
 var MODES=[['mock','Timed mock test','MCQs from your chosen subjects, a timer, then a marked result with a breakdown'],
  ['paper','CAT/FAT paper','A written paper from the exam banks with marks, a timer and model answers'],
  ['cards','Flashcards','Long questions on the front, model answers on the back. Sort them into Got it and Again'],
@@ -115,6 +116,8 @@ function home(){
     h+='<div class="st" style="--c:'+s.color+'"><div class="k"><i></i>'+s.short.replace('&','&amp;')+'</div><div class="v" data-acc="'+s.id+'">'+k.length+'</div><div style="font-size:12px;color:var(--muted)">answered</div></div>';});
   h+='</div><h2>Choose a mode</h2><div class="modes">'+MODES.map(function(m){return '<button class="mode" data-m="'+m[0]+'" aria-pressed="'+(S.mode===m[0])+'"><b>'+m[1]+'</b><span>'+m[2]+'</span></button>';}).join('')+'</div>';
   h+='<h2>Subjects</h2><div class="chips">'+SEM2.map(function(s){return '<button class="chip2" data-s="'+s.id+'" style="--c:'+s.color+'" aria-pressed="'+(S.subs.indexOf(s.id)>=0)+'"><i></i>'+s.short.replace('&','&amp;')+'</button>';}).join('')+'</div>';
+  var known=S.subs.filter(cat1Known).map(function(i){return subj(i).short;});
+  h+='<h2>Syllabus</h2><div class="chips"><button class="chip2" data-sc="all" aria-pressed="'+(S.scope==='all')+'">Everything</button><button class="chip2" data-sc="cat1" aria-pressed="'+(S.scope==='cat1')+'">CAT-1 topics only</button></div>'+(S.scope==='cat1'?'<p style="color:var(--muted);font-size:13.5px;margin:6px 0 0">'+(known.length?'CAT-1 scope is set for '+known.join(', ').replace(/&/g,'&amp;')+'. Other subjects stay unfiltered.':'CAT-1 scope is set only for DSA, PSE and Chem.')+'</p>':'');
   h+='<div data-modwrap></div><div class="row2" data-opts></div><div class="row2"><button class="go" data-go>Start</button></div>';
   var hs=hist();if(hs.length){h+='<h2>Recent mock tests</h2><div class="hist">'+hs.slice(-6).reverse().map(function(x){return '<div><span>'+esc(x.d)+' · '+esc(x.s)+'</span><b>'+x.r+'/'+x.n+' ('+Math.round(100*x.r/x.n)+'%)</b></div>';}).join('')+'</div>';}
   app.innerHTML=h;
@@ -122,6 +125,7 @@ function home(){
     if(n)load([s.id],function(){var b=SEM2_BANK[s.id],r=0;b.lessons.forEach(function(l){l.q.forEach(function(x,i){if(st.quiz[l.id+':'+i]===x[2])r++;});});
       var e=app.querySelector('[data-acc="'+s.id+'"]');if(!e)return;e.textContent=Math.round(100*r/n)+'%';e.nextElementSibling.innerHTML=n+' answered<div class="bar"><b style="width:'+(100*r/n)+'%"></b></div>';},true);});
   app.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){S.mode=b.dataset.m;home();};});
+  app.querySelectorAll('[data-sc]').forEach(function(b){b.onclick=function(){S.scope=b.dataset.sc;home();};});
   app.querySelectorAll('[data-s]').forEach(function(b){b.onclick=function(){var i=S.subs.indexOf(b.dataset.s);if(i>=0)S.subs.splice(i,1);else S.subs.push(b.dataset.s);home();};});
   var o=app.querySelector('[data-opts]');
   if(S.mode==='mock')o.innerHTML='<label>Questions <select class="sel" data-c>'+[10,20,30,50].map(function(n){return '<option'+(n===S.count?' selected':'')+'>'+n+'</option>';}).join('')+'</select></label><label>Time <select class="sel" data-t><option value="0">1 min per question</option><option value="-1">No timer</option></select></label>';
@@ -133,14 +137,23 @@ function home(){
     var b=SEM2_BANK[id],sel=S.mods[id]||[];var w=document.querySelector('[data-modwrap]');if(!w){home();return;}
     w.innerHTML='<h2>Modules (none picked = all)</h2><div class="mods">'+Object.keys(b.mods).map(function(n){return '<button class="chip2" data-mod="'+n+'" aria-pressed="'+(sel.indexOf(+n)>=0)+'">M'+n+' · '+esc(b.mods[n])+'</button>';}).join('')+'</div>';
     w.querySelectorAll('[data-mod]').forEach(function(x){x.onclick=function(){var n=+x.dataset.mod,a=S.mods[id]=S.mods[id]||[],i=a.indexOf(n);if(i>=0)a.splice(i,1);else a.push(n);x.setAttribute('aria-pressed',i<0);};});
-    if(!document.querySelector('[data-go]'))return;});}
+    if(!document.querySelector('[data-go]'))return;},true);}
   var go=app.querySelector('[data-go]');go.disabled=!S.subs.length;
   go.onclick=function(){load(S.subs,function(){({mock:mock,paper:paper,cards:cards,weak:weak})[S.mode]();});};
 }
-function pool(kind){var out=[];S.subs.forEach(function(id){var b=SEM2_BANK[id],ms=S.mods[id]||[];
-  b.lessons.forEach(function(l){if(ms.length&&ms.indexOf(l.m)<0)return;
-    (kind==='q'?l.q:l.e).forEach(function(x,i){out.push({sub:id,key:b.key,lk:l.id+':'+i,t:l.t,m:l.m,x:x});});});});return out;}
-function src(it){var s=subj(it.sub);return '<div class="src" style="--c:'+s.color+'"><i></i>'+s.short.replace('&','&amp;')+' · M'+it.m+' · '+esc(it.t)+'</div>';}
+/* Each question is filed under the lesson it really tests (shared/topics.js), so the module
+   filter and the CAT-1 filter also sort the questions inside past and mock papers. */
+function topicOf(id,lid,kind,i){var T=window.SEM2_TOPICS&&SEM2_TOPICS[id];if(!T)return null;var tp=T.map[lid+':'+kind+':'+i]||lid;return T.titles[tp]?tp:lid;}
+function cat1Known(id){var T=window.SEM2_TOPICS&&SEM2_TOPICS[id];return !!(T&&T.cat1);}
+function pool(kind){var out=[];S.subs.forEach(function(id){var b=SEM2_BANK[id],ms=S.mods[id]||[],T=window.SEM2_TOPICS&&SEM2_TOPICS[id],c1=null;
+  if(S.scope==='cat1'&&T&&T.cat1){c1={};T.cat1.forEach(function(x){c1[x]=1;});}
+  b.lessons.forEach(function(l){
+    (kind==='q'?l.q:l.e).forEach(function(x,i){var tp=topicOf(id,l.id,kind==='q'?'q':'e',i)||l.id,tm=parseInt(tp.slice(1))||l.m;
+      if(ms.length&&ms.indexOf(tm)<0&&ms.indexOf(l.m)<0)return;
+      if(c1&&!c1[tp])return;
+      out.push({sub:id,key:b.key,lk:l.id+':'+i,t:l.t,m:l.m,tp:tp,x:x});});});});return out;}
+function src(it){var s=subj(it.sub),T=window.SEM2_TOPICS&&SEM2_TOPICS[it.sub],tt=T&&it.tp&&T.titles[it.tp];
+  return '<div class="src" style="--c:'+s.color+'"><i></i>'+s.short.replace('&','&amp;')+' · '+(tt?'Topic '+esc(tt.slice(0,64)):'M'+it.m+' · '+esc(it.t))+(it.m===6&&tt?' <span style="opacity:.7">(from '+esc(it.t.slice(0,40))+')</span>':'')+'</div>';}
 function back(){return '<button class="ghost noprint" data-back>← Practice centre</button>';}
 function wireBack(){var b=app.querySelector('[data-back]');if(b)b.onclick=function(){clearInterval(timer);home();scrollTo(0,0);};}
 var timer;

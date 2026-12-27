@@ -122,3 +122,40 @@ window.sem2AskName=function(done){
   document.body.appendChild(d);var i=d.querySelector('input');setTimeout(function(){i.focus();},50);
   d.querySelector('form').onsubmit=function(e){e.preventDefault();var v=i.value.trim().slice(0,30);if(!v)return;try{localStorage.setItem('sem2-name',v);}catch(x){}d.remove();if(done)done(v);};
 };
+
+/* Break long chains of equations onto separate lines before KaTeX runs:
+   "$w = -nRT\ln 2 = -1729$" becomes an aligned block with one "= ..." per line.
+   Two equations joined by a comma ("$V_1 = a, V_2 = b$") become two lines too. */
+window.sem2MathPrep=function(root){
+  if(!root||!document.createTreeWalker)return;
+  var SKIP='td,th,button,.opt,h1,h2,h3,h4,code,pre,.toc,.chip,.ac,.katex,label,select,option,summary,.qt,.fr';
+  function relPos(s){var d=0,out=[];for(var i=0;i<s.length;i++){var c=s[i];
+      if(c==='\\'){var m=s.slice(i).match(/^\\(left|right)?[a-zA-Z]+/);if(m){if(d===0&&/^\\(approx|Rightarrow|implies)$/.test(m[0]))out.push([i,m[0]]);i+=m[0].length-1;}else i++;continue;}
+      if(c==='{'||c==='('||c==='[')d++;else if(c==='}'||c===')'||c===']')d=Math.max(0,d-1);
+      else if(c==='='&&d===0&&!/[<>!:=]/.test(s[i-1]||'')&&s[i+1]!=='=')out.push([i,'=']);}
+    return out;}
+  function topCommas(s){var d=0,out=[];for(var i=0;i<s.length;i++){var c=s[i];if(c==='\\'){i++;continue;}
+      if('{(['.indexOf(c)>=0)d++;else if('})]'.indexOf(c)>=0)d=Math.max(0,d-1);else if((c===','||c===';')&&d===0)out.push(i);}return out;}
+  function convert(c){
+    if(c.length<22||/\\begin|\\\\/.test(c))return null;
+    var cuts=topCommas(c),parts=[],last=0;cuts.forEach(function(p){parts.push(c.slice(last,p));last=p+1;});parts.push(c.slice(last));
+    var merged=[];parts.forEach(function(p){if(merged.length&&!relPos(p).length)merged[merged.length-1]+=','+p;else merged.push(p);});
+    var withRel=merged.filter(function(p){return relPos(p).length;});
+    var many=merged.some(function(p){return relPos(p).length>=2;});
+    if(!(many||withRel.length>=2))return null;
+    var rows=[];merged.forEach(function(p){var r=relPos(p);if(!r.length){if(rows.length)rows[rows.length-1]+=','+p;else rows.push(p.trim());return;}
+      var prev=0,lhs=p.slice(0,r[0][0]).trim();
+      r.forEach(function(x,k){var end=k+1<r.length?r[k+1][0]:p.length,rhs=p.slice(x[0]+x[1].length,end).trim();
+        rows.push((k===0?lhs+' ':'')+'&'+x[1]+' '+rhs);});});
+    return '$$\\begin{aligned}'+rows.join(' \\\\ ')+'\\end{aligned}$$';
+  }
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      if(n.nodeValue.indexOf('$')<0)return NodeFilter.FILTER_REJECT;
+      var p=n.parentElement;if(!p||p.closest(SKIP))return NodeFilter.FILTER_REJECT;return NodeFilter.FILTER_ACCEPT;}}),nodes=[];
+  while(w.nextNode())nodes.push(w.currentNode);
+  var UNIT='(?:(?:k|m|μ|n|M|c)?(?:J|mol|K|bar|atm|Pa|V|A|s|min|h|L|g|m|W|eV|Hz|Å|°C|%|C)(?:⁻?[¹²³])?(?:[ ·/]|(?=[.,;\\s]|$))){1,5}';
+  var RE=new RegExp('\\$\\$[\\s\\S]+?\\$\\$|\\$([^$\\n]+?)\\$([ \\u00a0]*'+'(?:'+UNIT+')?[.,;]?)','g');
+  nodes.forEach(function(n){var v=n.nodeValue,nv=v.replace(RE,function(all,inner,trail){if(inner===undefined)return all;var r=convert(inner);if(!r)return all;
+      var t=(trail||'').trim();if(t)r=r.replace('\\end{aligned}','\\ \\text{'+t.replace(/[{}\\]/g,'')+'}\\end{aligned}');else r+=trail||'';return r;});
+    if(nv!==v)n.nodeValue=nv;});
+};
