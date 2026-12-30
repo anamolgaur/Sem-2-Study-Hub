@@ -111,8 +111,12 @@ html{scroll-behavior:smooth}
 /* Vault reads at 16px / 1.7 in DM Sans. The page itself has no side padding
    because the contents list sits flush against the left edge, as in Vault. */
 body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.7 var(--ui);-webkit-font-smoothing:antialiased}
-a{color:inherit;text-decoration-color:var(--faint);text-underline-offset:.2em}
-a:hover{text-decoration-color:var(--ink)}
+a{color:inherit;text-decoration:none}
+a:hover{color:var(--accent)}
+/* links inside lesson prose: no underline, shown by colour instead */
+.lesson :is(p,li,td,small) a:not(.btn):not(.toc2 a):not(.tocpop a):not(.mcard a){color:var(--accent);font-weight:500}
+.lesson :is(p,li,td,small) a:not(.btn):not(.toc2 a):not(.tocpop a):not(.mcard a):hover{color:var(--ink)}
+.mcard ol a:hover{color:var(--accent)}
 button,select,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 /* Vault's focus ring: 2px in the accent colour. */
@@ -612,3 +616,27 @@ html,body{overflow-x:clip}
 .cards{gap:14px 24px}
 .card2,.lesson .card2{border:0;border-radius:0;background:none;padding:0 0 0 12px;border-left:2px solid var(--rule-strong)}
 .card2.blue{border-left-color:var(--t5)}.card2.green{border-left-color:#2e9d5b}.card2.amber,.card2.yellow{border-left-color:#d99a1e}.card2.red,.card2.pink{border-left-color:var(--danger)}.card2.purple,.card2.teal{border-left-color:var(--t2)}
+
+/* v12: no side bars. Each kind of box is marked by the colour of its heading instead. */
+.box,.lesson .box,.wex,.lesson .wex,.card2,.lesson .card2{border-left:0;padding-left:0}
+.box.exam{border-left:1px dashed color-mix(in srgb,var(--t4) 70%,transparent);padding:10px 14px}
+.lesson .lead{border-left:0;padding-left:0}
+blockquote{border-left:0;padding-left:0;font-style:italic}
+.nav a[aria-current="page"]{box-shadow:none;color:var(--accent)}
+.box .t::before,.card2>b:first-child::before{display:none}
+.box .t{font:700 14.5px/1.4 var(--head);letter-spacing:.01em;color:var(--ink)}
+.box.def .t,.box.key .t{color:var(--t2)}
+.box.formula .t{color:var(--t5)}
+.box.tip .t,.box.good .t{color:var(--t3)}
+.box.warn .t{color:var(--t1)}
+.box.danger .t{color:var(--danger)}
+.box.exam .t{color:var(--accent)}
+.box.note .t{color:var(--t6)}
+.wex .lab{color:var(--accent);font-size:12.5px}
+.wex .sol{color:var(--t2);font-weight:700}
+.card2>b:first-child{color:var(--ink)}
+.card2.blue>b:first-child{color:var(--t2)}.card2.green>b:first-child{color:var(--t3)}
+.card2.amber>b:first-child,.card2.yellow>b:first-child{color:var(--t1)}
+.card2.red>b:first-child,.card2.pink>b:first-child{color:var(--t4)}
+.card2.purple>b:first-child{color:var(--t5)}.card2.teal>b:first-child{color:var(--t6)}
+.lesson .box.warn,.lesson .box.danger,.box.warn,.box.danger{padding:10px 14px;border-radius:8px}

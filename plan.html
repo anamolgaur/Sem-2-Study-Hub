@@ -42,11 +42,11 @@
 .tg{font:600 11.5px/1 var(--mono);padding:4px 8px;border-radius:999px;background:var(--field);color:var(--muted)}
 .tg.due{background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--ink)}
 .tg.exam{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--ink)}
-.row{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:104px 4px minmax(0,1fr) auto;gap:0 14px;align-items:center;width:100%;padding:10px 4px;border-bottom:1px solid var(--rule)}
+.row{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:0 14px;align-items:center;width:100%;padding:10px 4px;border-bottom:1px solid var(--rule)}
 .row:hover{background:var(--hover,var(--field))}
 .row .tm{font:500 13px/1.3 var(--mono);color:var(--muted)}.row .tm b{display:block;font-weight:600;color:var(--ink)}.row .tm i{display:block;font-style:normal;font-size:11.5px}
-.row .bar{align-self:stretch;border-radius:2px;background:var(--c)}
-.row .bd b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.row .bar{display:none}
+.row .bd b{display:block;font-weight:600;font-size:15px;line-height:1.3;color:color-mix(in srgb,var(--c) 78%,var(--ink))}
 .row .bd small{display:block;color:var(--muted);font-size:13px;line-height:1.35;margin-top:1px}
 .row .st{font-size:13px;color:var(--faint);white-space:nowrap}
 .row.done .bd b{text-decoration:line-through;color:var(--muted)}.row.done .st{color:#2e9d5b}
@@ -62,7 +62,7 @@
 .cal .hd .tg{display:inline-block;margin-top:2px;font-size:10.5px;padding:3px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gut{position:relative}.gut span{position:absolute;right:8px;font:500 11.5px/1 var(--mono);color:var(--faint);transform:translateY(-50%)}
 .col{position:relative;height:calc(15*var(--u));border-left:1px solid var(--rule);background:repeating-linear-gradient(transparent 0 calc(var(--u) - 1px),var(--rule) calc(var(--u) - 1px) var(--u))}
-.ev{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;left:2px;right:3px;border-radius:6px;padding:3px 6px 3px 8px;font-size:12px;line-height:1.25;overflow:hidden;background:color-mix(in srgb,var(--c) 18%,var(--paper,var(--bg)));border-left:3px solid var(--c);color:var(--ink)}
+.ev{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;left:2px;right:3px;border-radius:6px;padding:3px 6px 3px 8px;font-size:12px;line-height:1.25;overflow:hidden;background:color-mix(in srgb,var(--c) 18%,var(--paper,var(--bg)));color:color-mix(in srgb,var(--c) 70%,var(--ink));font-weight:600}
 .ev b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ev span{color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev.class{background:color-mix(in srgb,var(--ink) 6%,transparent)}.ev.done{opacity:.55}
 .ev:hover{filter:brightness(1.06)}
@@ -111,7 +111,7 @@ a.cell:hover{background:var(--field)}.cell.off{color:var(--faint)}
 .imp .err{color:var(--danger);font-weight:600}
 .drop{outline:2px dashed var(--accent);outline-offset:6px;border-radius:8px}
 .plf{margin-top:40px;padding-top:14px;border-top:1px solid var(--rule);color:var(--muted);font-size:13px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
-.plf button{all:unset;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.plf button{all:unset;cursor:pointer;color:var(--accent);font-weight:600}
 /* detail sheet */
 dialog.sh{border:0;padding:0;background:var(--paper,var(--bg));color:var(--ink);border-radius:16px;width:min(440px,calc(100vw - 24px));box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog.sh::backdrop{background:rgba(0,0,0,.45)}
@@ -123,7 +123,7 @@ dialog.sh::backdrop{background:rgba(0,0,0,.45)}
 .sh .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
 @media(max-width:640px){
  .pl{padding:16px 14px 110px}.seg{flex:1 1 100%}.seg a{flex:1;padding:0 6px}.plh{align-items:center}.plh .tt{flex:1 1 0}.navr .td{display:none}.flt{gap:2px 12px}.flt button{font-size:13px;min-height:32px}
- .row{grid-template-columns:66px 4px minmax(0,1fr);gap:0 10px}.row .st{display:none}.row .tm{font-size:12px}
+ .row{grid-template-columns:66px minmax(0,1fr);gap:0 10px}.row .st{display:none}.row .tm{font-size:12px}
  .cell{min-height:64px;padding:3px 2px;text-align:center}.cell .li{display:inline-block;width:7px;height:7px;padding:0;margin:1px;border-radius:50%;background:var(--c);font-size:0}.cell .li::before{display:none}
  .cell .tg{font-size:9.5px;padding:2px 3px;letter-spacing:-.02em}.dow{text-align:center}.dow span{padding:0}
  dialog.sh{margin:auto auto 0;border-radius:16px 16px 0 0;width:100%;max-width:none}
