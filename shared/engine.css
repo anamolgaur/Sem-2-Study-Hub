@@ -597,3 +597,18 @@ html,body{overflow-x:clip}
 .tw,.fitw{max-width:100%;width:100%}
 .tw,.fitw,.katex-display,.katex.kwide,.dsx,pre{position:relative}
 .toc2 a b,.tocpop a b{white-space:nowrap;flex:none}.toc2 li.sub a b,.tocpop li.sub a b{min-width:4.6em}
+/* v11: fewer cards. Boxes inside lessons become a coloured rule on the left instead of a framed card. */
+.box{border:0;border-left:3px solid var(--rule-strong);border-radius:0;background:none;padding:2px 0 2px 16px;margin:1.1em 0}
+.box.def,.box.key{border-left-color:var(--t2)}.box.formula{border-left-color:var(--t5)}.box.warn{border-left-color:#d99a1e}
+.box.danger{border-left-color:var(--danger)}.box.good,.box.tip{border-left-color:#2e9d5b}.box.exam{border-left-color:var(--accent)}.box.note{border-left-color:var(--faint)}
+.box .t{font-size:13.5px;letter-spacing:.01em}
+.wex{border:0;border-left:3px solid var(--accent);border-radius:0;background:none;padding:2px 0 2px 18px;margin:1.5em 0}
+.wex .lab{border:0;padding:0;background:none;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.05em;font-size:11.5px}
+.tool{border:0;background:var(--spine)}
+.toc2{border:0;background:none;padding-left:0;padding-right:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);border-radius:0}
+.lesson .box,.lesson .wex{border-radius:0}
+.wex .box,.box .box,.tool .box,.steps .box{border-left:0;padding-left:0}
+/* small fact cards become a plain grid of short entries with a coloured mark */
+.cards{gap:14px 24px}
+.card2,.lesson .card2{border:0;border-radius:0;background:none;padding:0 0 0 12px;border-left:2px solid var(--rule-strong)}
+.card2.blue{border-left-color:var(--t5)}.card2.green{border-left-color:#2e9d5b}.card2.amber,.card2.yellow{border-left-color:#d99a1e}.card2.red,.card2.pink{border-left-color:var(--danger)}.card2.purple,.card2.teal{border-left-color:var(--t2)}

@@ -184,6 +184,23 @@ html,body{overflow-x:hidden}
 .tool2 .ti{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--c);color:#fff;font:700 15px 'Geist Mono',monospace;margin-bottom:8px}
 .tool2 b{font-family:Sora,sans-serif;font-size:17px}.tool2 small{color:var(--muted);font-size:13.5px;line-height:1.4}
 @media(max-width:520px){.tools{gap:8px}.tool2{padding:14px}.tool2 b{font-size:15px}.tool2 small{font-size:12.5px}}
+.mytt{margin:-14px 0 30px}
+.mytt .pin{color:var(--muted);font-size:13.5px;text-decoration:underline;text-underline-offset:3px}
+.up .uh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+.up .uh b{font-family:Sora,sans-serif;font-size:16px}.up .uh a{font-size:13.5px;font-weight:600;color:var(--accent);text-decoration:none}
+.ur{display:grid;grid-template-columns:72px 3px minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:9px 2px;border-bottom:1px solid var(--rule);color:var(--ink);text-decoration:none}
+.ur::before{content:"";grid-column:2;grid-row:1;align-self:stretch;border-radius:2px;background:var(--c,var(--faint))}
+.ur .ut{grid-column:1;grid-row:1;font:500 12.5px var(--mono);color:var(--muted)}.ur .ub{grid-column:3;grid-row:1;min-width:0}.ur .ud{grid-column:4;grid-row:1;color:#2e9d5b}
+.ur b{display:block;font-size:14.5px;font-weight:600}.ur small{display:block;color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.k-study{--c:var(--accent)}.k-gym{--c:#e8833a}.k-lab{--c:#9a6bdc}.k-me{--c:#d9568f}
+.um{display:block;padding:8px 2px;font-size:13px;color:var(--muted);text-decoration:none}
+.unote{margin:6px 0 0;font-size:12px;color:var(--faint)}
+.tools{display:block;grid-template-columns:none;margin:0 0 30px}
+.tool2{display:grid;grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:14px;align-items:center;padding:14px 4px;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none}
+.tool2:hover{transform:none;background:var(--hover,transparent)}
+.tool2 .ti{grid-row:1/3;margin:0;width:40px;height:40px}.tool2 b{grid-column:2;font-size:16px}.tool2 small{grid-column:2}
+.tool2::after{position:static;grid-column:3;grid-row:1/3}
+@media(max-width:520px){.tool2{padding:12px 2px}}
 </style>
 </head>
 <body>
@@ -216,6 +233,7 @@ html,body{overflow-x:hidden}
   <a class="tool2" href="practice.html" style="--c:var(--t1)"><span class="ti" aria-hidden="true">✎</span><b>Practice centre</b><small>Mock tests, CAT/FAT papers, flashcards, weak spots</small></a>
   <a class="tool2" href="code.html" style="--c:var(--t6)"><span class="ti" aria-hidden="true">&lt;/&gt;</span><b>Code lab</b><small>44 concepts, 101 checked exercises and a C/C++ compiler built into the page</small></a>
  </nav>
+ <section class="mytt" id="mytt" aria-label="My timetable"></section>
  <section class="subjects-wrap" aria-labelledby="h-subj">
   <h2 class="section-title" id="h-subj">Subjects</h2>
   <ul class="subjects" id="subjects"></ul>
@@ -255,6 +273,25 @@ html,body{overflow-x:hidden}
   var gEl=document.getElementById('greet');function greet(){var n=sem2Name();gEl.textContent=(h<12?'Good morning':h<17?'Good afternoon':'Good evening')+(n?', '+n:'');}greet();
   gEl.title='Tap to change your name';gEl.style.cursor='pointer';gEl.onclick=function(){sem2AskName(greet);};
   if(!sem2Name())sem2AskName(greet);
+
+  /* Up next: today's plan from the private calendar file (plan.html). Nothing shows unless that
+     file was loaded in this browser, so visitors never see anyone's timetable. */
+  (function(){
+    var box=document.getElementById('mytt');if(!box)return;var C=null,done={};
+    try{C=JSON.parse(localStorage.getItem('sem2-cal'));done=JSON.parse(localStorage.getItem('sem2-cal-done'))||{};}catch(e){}
+    if(!C||C.kind!=='sem2-calendar'){box.innerHTML='<a class="pin" href="plan.html">▦ Add your own timetable (private to this device)</a>';return;}
+    function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+    function mn(t){var p=t.split(':');return +p[0]*60+ +p[1];}function fm(t){var p=t.split(':'),h=+p[0];return (h%12||12)+':'+p[1]+(h<12?' am':' pm');}
+    var SUB={OOP:'SOOP',DSA:'DSA',Stats:'P&S',DLD:'DLD',SE:'PSE',Chem:'Chem'},hidden=[];try{hidden=JSON.parse(localStorage.getItem('sem2-cal-hide'))||[];}catch(e){}
+    var now=new Date(),nm=now.getHours()*60+now.getMinutes(),day=new Date(now),out=[],label='';
+    for(var i=0;i<8&&!out.length;i++){var s=iso(day),x=C.days[s];
+      if(x){out=x.l.filter(function(e){return hidden.indexOf(e.k)<0&&(i>0||e.all||mn(e.e)>nm);});if(out.length)label=i===0?'Today':i===1?'Tomorrow':day.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'short'});}
+      day.setDate(day.getDate()+1);}
+    var t=function(e){if(e.k==='gym')return e.t+' workout';var k=e.t.replace(/ lab$/,'');return (SUB[k]||e.t)+(/ lab$/.test(e.t)?' lab':'')+(e.k==='study'&&SUB[k]?' study':'');};
+    box.innerHTML='<div class="up"><div class="uh"><b>'+(out.length?'Up next · '+esc(label):'Nothing planned this week')+'</b><a href="plan.html">Open your plan →</a></div>'+
+      out.slice(0,4).map(function(e){return '<a class="ur k-'+e.k+'" href="plan.html"><span class="ut">'+(e.all?'All day':fm(e.s))+'</span><span class="ub"><b>'+esc(t(e))+'</b><small>'+esc(e.k==='class'?(e.r||''):e.top||(e.n||'').split('|')[0]||'')+'</small></span>'+(e.g&&done[e.g]?'<span class="ud">✓</span>':'')+'</a>';}).join('')+
+      (out.length>4?'<a class="um" href="plan.html">+'+(out.length-4)+' more</a>':'')+'<p class="unote">Only on this device.</p></div>';
+  })();
 
   var all=0,tot=0,cards='',ready='',allLessons=[];
   SEM2.forEach(function(s,si){

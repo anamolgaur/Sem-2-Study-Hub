@@ -33,6 +33,7 @@
 - [Only what's in your CAT-1](#only-whats-in-your-cat-1)
 - [Code lab](#code-lab)
 - [Made for your phone](#made-for-your-phone)
+- [Your private plan](#your-private-plan)
 - [Four themes](#four-themes)
 - [Your data stays on your device](#your-data-stays-on-your-device)
 - [How it's built](#how-its-built)
@@ -220,6 +221,16 @@ A bottom bar gives you previous, next, the lesson list and search within thumb r
 
 ---
 
+## Your private plan
+
+`plan.html` is a calendar inside the hub: classes with rooms and faculty, study sessions linked to the right lessons, workouts with sets and reps, lab slots and personal events, in Agenda, Week, Month and Goals views. The hub home shows what's **Up next**.
+
+None of that data is in this repository. The page reads a calendar file (`my-calendar.json`) that you load once on each device, and keeps it in that browser's local storage. Anyone else who opens the hub sees an empty page asking for their own file.
+
+> Never commit `my-calendar.json`. The `.gitignore` in this repo already excludes it.
+
+---
+
 ## Four themes
 
 <img src="docs/readme/themes.jpg" alt="The hub in Maroon, AMOLED black, White and Cream themes" width="100%">
@@ -266,6 +277,7 @@ flowchart TB
 ├── index.html              # hub: greeting, progress, subjects
 ├── practice.html           # mock tests, papers, flashcards, weak spots
 ├── code.html               # Code lab
+├── plan.html               # private calendar (data stays on your device)
 ├── manifest.webmanifest    # PWA manifest
 ├── soop/ dsa/ pns/ dld/ pse/ chem/
 │   ├── index.html          # subject page
