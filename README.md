@@ -49,7 +49,7 @@
 <td width="50%" valign="top">
 
 ### 📚 Learn
-- **309 lessons** across six subjects, split into modules and numbered sub-topics (1.4.2, 1.4.3 …)
+- **316 lessons** across six subjects, split into modules and numbered sub-topics (1.4.2, 1.4.3 …)
 - Worked examples where **every step sits on its own line**
 - Diagrams, step-through derivations, flip cards and a quiz at the end of each lesson
 - Exam-style questions with model answers and mark splits
@@ -58,9 +58,10 @@
 <td width="50%" valign="top">
 
 ### ✍️ Practise
-- **4,293 quiz questions** and **2,033 written questions**
+- **4,369 quiz questions** and **2,074 written questions**
 - Timed mock tests, CAT/FAT-style papers, flashcards and a "weak spots" retry list
 - Solved past papers, tagged by the topic each question tests
+- **IIT and BITS-style challenge sets** in every subject: original questions in the style of IIT Bombay, IIT Kharagpur, IIT Madras and BITS Pilani courses, each linked to the hub lesson it builds on
 - A **CAT-1-only** filter so you revise what's actually in your exam
 
 </td>
