@@ -164,6 +164,17 @@ function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 var HEAD={c:'#include <stdio.h>\n\nint main(void) {\n    \n    return 0;\n}\n',cpp:'#include <iostream>\nusing namespace std;\n\nint main() {\n    \n    return 0;\n}\n',py:'# write your solution here\n'};
 var P=[
  {id:'free',grp:'Playground',t:'Free playground',d:'Write anything you like. Nothing is checked.',in:'',out:null},
+ {"id": "cp-animal", "grp": "C practice set (your notes)", "t": "Animal attributes", "d": "Read a letter for the animal, then its values. Deer (<code>D</code>/<code>d</code>): distance = 343 × time. Bear (<code>B</code>/<code>b</code>): weight = footprint size × 5.0. Bird (<code>F</code>/<code>f</code>): altitude = flying pattern × distance. Print to two decimal places, or <code>Invalid</code> for any other letter.", "in": "D\n2.5", "out": "Distance: 857.50 m", "tests": [["D\n2.5", "Distance: 857.50 m"], ["b\n12", "Weight: 60.00 lb"], ["F\n3 150", "Altitude: 450.00 m"], ["x", "Invalid"]]},
+ {"id": "cp-groups", "grp": "C practice set (your notes)", "t": "Alternating character groups", "d": "Read two characters and N. Print N groups separated by single spaces, alternating between the characters, where group i has i copies. No extra space at the end.", "in": "A B 4", "out": "A BB AAA BBBB", "tests": [["A B 4", "A BB AAA BBBB"], ["* # 1", "*"], ["x y 5", "x yy xxx yyyy xxxxx"]]},
+ {"id": "cp-lang", "grp": "C practice set (your notes)", "t": "Language learning priority", "d": "Read a country code, then one value. Use <code>switch</code>. France (1): <code>High</code> if the English-speaking population is below 50%. Japan (2): <code>High</code> if life expectancy is above 80 years. Brazil (3): <code>High</code> if the urban population is above 80%. Otherwise <code>Low</code>.", "in": "1\n45.5", "out": "Priority: High", "tests": [["1\n45.5", "Priority: High"], ["2\n78", "Priority: Low"], ["3\n87", "Priority: High"], ["1\n60", "Priority: Low"], ["4", "Invalid"]]},
+ {"id": "cp-multiples", "grp": "C practice set (your notes)", "t": "Sum of multiples below a limit", "d": "Read a limit and two numbers. Add up every number less than the limit that is a multiple of either one.", "in": "10 3 5", "out": "23", "tests": [["10 3 5", "23"], ["20 3 5", "78"], ["1 2 3", "0"], ["16 4 6", "30"]]},
+ {"id": "cp-evenodd", "grp": "C practice set (your notes)", "t": "Sum of even and odd numbers", "d": "Read a limit. Print the sum of the even numbers and the sum of the odd numbers up to it.", "in": "10", "out": "Sum of even numbers: 30\nSum of odd numbers: 25", "tests": [["10", "Sum of even numbers: 30\nSum of odd numbers: 25"], ["1", "Sum of even numbers: 0\nSum of odd numbers: 1"], ["7", "Sum of even numbers: 12\nSum of odd numbers: 16"]]},
+ {"id": "cp-digits", "grp": "C practice set (your notes)", "t": "Sum of digits", "d": "Read an integer N. If it is positive, print the sum of its digits. If it is zero or negative, print <code>Invalid input</code>.", "in": "276", "out": "Sum of digits: 15", "tests": [["276", "Sum of digits: 15"], ["5", "Sum of digits: 5"], ["0", "Invalid input"], ["-42", "Invalid input"], ["10001", "Sum of digits: 2"]]},
+ {"id": "cp-twice", "grp": "C practice set (your notes)", "t": "Twice as old", "d": "Read two ages (A, B), the current year (C) and a future year (F). Using a loop, find how many years until one person is twice as old as the other.", "in": "8 24 2024 2036", "out": "8 years", "tests": [["8 24 2024 2036", "8 years"], ["30 10 2024 2030", "Not found"], ["5 6 2024 2030", "Not found"], ["12 6 2020 2025", "0 years"]]},
+ {"id": "cp-triangle", "grp": "C practice set (your notes)", "t": "Type of triangle", "d": "Read three sides. If any two sides add up to more than the third, print whether the triangle is equilateral, isosceles or scalene. Otherwise print that it is not valid.", "in": "5 5 3", "out": "Isosceles triangle", "tests": [["5 5 3", "Isosceles triangle"], ["4 4 4", "Equilateral triangle"], ["3 4 5", "Scalene triangle"], ["1 2 3", "Not a valid triangle."], ["2 7 2", "Not a valid triangle."]]},
+ {"id": "cp-lights", "grp": "C practice set (your notes)", "t": "Party lighting intensity", "d": "Read a mode and an intensity. Disco (1) multiplies it by 1.5, strobe (2) by 2.0 and laser (3) by 1.8. Print to two decimal places, or <code>Invalid</code> for any other mode.", "in": "3 60", "out": "Intensity: 108.00", "tests": [["3 60", "Intensity: 108.00"], ["1 40", "Intensity: 60.00"], ["2 12.5", "Intensity: 25.00"], ["5 10", "Invalid"]]},
+ {"id": "cp-digitcount", "grp": "C practice set (your notes)", "t": "Count digits above a threshold", "d": "Read M, N and X. Across every number from M to N (both included), count the digits greater than X.", "in": "100 150 3", "out": "41", "tests": [["100 150 3", "41"], ["1 9 4", "5"], ["10 12 0", "5"], ["55 55 5", "0"]]},
+ {"id": "cp-pyramid", "grp": "C practice set (your notes)", "t": "Number pyramid", "d": "Read the number of rows. Print a centred pyramid where row i counts up from i to 2i − 1, then back down to i.", "in": "5", "out": "        1\n      2 3 2\n    3 4 5 4 3\n  4 5 6 7 6 5 4\n5 6 7 8 9 8 7 6 5", "tests": [["5", "        1\n      2 3 2\n    3 4 5 4 3\n  4 5 6 7 6 5 4\n5 6 7 8 9 8 7 6 5"], ["1", "1"], ["3", "    1\n  2 3 2\n3 4 5 4 3"]]},
  {id:'rev',grp:'Arrays and recursion',t:'Reverse an array',d:'Read <code>n</code>, then <code>n</code> integers. Print them in reverse order, separated by spaces.',in:'5\n1 2 3 4 5',out:'5 4 3 2 1'},
  {id:'fact',grp:'Arrays and recursion',t:'Factorial (recursion)',d:'Read <code>n</code> and print <code>n!</code> using a recursive function.',in:'5',out:'120'},
  {id:'fib',grp:'Arrays and recursion',t:'First n Fibonacci numbers',d:'Read <code>n</code> and print the first <code>n</code> Fibonacci numbers starting from 0.',in:'7',out:'0 1 1 2 3 5 8'},
@@ -185,7 +196,7 @@ var P=[
  {id:'tpl',grp:'C++ OOP (SOOP)',lang:'cpp',t:'Function template',d:'Write <code>template&lt;typename T&gt; T mx(T a, T b)</code>. Read two ints and two doubles and print the larger of each on separate lines.',in:'3 9\n2.5 1.5',out:'9\n2.5'}
 ];
 var PROB=[];P.forEach(function(p){if(p.out===null)return;var g=PROB.filter(function(x){return x.t===p.grp;})[0];if(!g){g={id:'p'+PROB.length,t:p.grp,learn:'',ex:'',exs:[]};PROB.push(g);}
-  g.exs.push({t:p.t,d:p.d,lang:p.lang||null,tests:[[p.in,p.out]],pid:p.id});});
+  g.exs.push({t:p.t,d:p.d,lang:p.lang||null,tests:p.tests||[[p.in,p.out]],pid:p.id});});
 var DATA={basics:SEM2_COURSE.basics,dsa:SEM2_COURSE.dsa,oop:SEM2_COURSE.oop,prob:PROB};
 var TRN={basics:'C from scratch',dsa:'DSA in C',oop:'OOP in C++',prob:'Problems',play:'Projects'};
 var LANG={basics:'c',dsa:'c',oop:'cpp',prob:'c'};
@@ -676,6 +687,10 @@ function aiAct(kind){
 window.aiAct=aiAct;
 
 document.querySelectorAll('[data-tr]').forEach(function(b){b.onclick=function(){S.tr=b.dataset.tr;save();side();render();};});
+/* Deep link from a lesson: code.html#prob=<problem id> opens that problem. */
+function openLink(){var m=/#prob=([\w-]+)/.exec(location.hash);if(!m)return false;
+  for(var c=0;c<PROB.length;c++)for(var i=0;i<PROB[c].exs.length;i++)if(PROB[c].exs[i].pid===m[1]){S.tr='prob';S.pos.prob=[c,i];save();history.replaceState(null,'',location.pathname);return true;}return false;}
+openLink();addEventListener('hashchange',function(){if(openLink()){side();render();scrollTo(0,0);}});
 side();render();
 
 </script>
